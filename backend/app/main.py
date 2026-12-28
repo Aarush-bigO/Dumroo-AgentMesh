@@ -4,14 +4,13 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import re
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
 
-from fastapi import Body, FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -20,21 +19,8 @@ from .attacks import (
     run_impersonation_attack,
     run_sybil_reviews_attack,
 )
-from .attestation import (
-    issue_agent_card_dsse,
-    issue_receipt_dsse,
-    verify_dsse_envelope,
-)
-from .collusion import analyze_collusion
 from .control import is_global_killed, set_agent_status, set_global_kill_switch
 from .discovery import discover_partner, semantic_discover
-from .escrow import list_escrow_bonds, reset_escrow
-from .guard import INJECTION_RULES, SlidingWindowRateLimiter, inspect_untrusted_text
-from .merkle import (
-    build_signed_tree_head,
-    generate_inclusion_proof,
-    verify_inclusion_proof,
-)
 from .models import (
     AgentStatus,
     ControlActionRequest,
@@ -46,14 +32,6 @@ from .models import (
 )
 from .network import DEFAULT_SAMPLE_CODE, AgentMeshNetwork
 from .orchestrator import run_collaborative_task
-from .passport import issue_reputation_passport, verify_reputation_passport
-from .policy import (
-    SUPPORTED_CONDITIONS,
-    evaluate_policy,
-    load_policies,
-    reset_policies,
-    upsert_policy,
-)
 from .trust import recompute_eigentrust, submit_review
 from .verifier import PUBLIC_BENCHMARK_PRESETS
 
@@ -74,8 +52,6 @@ app.add_middleware(
 )
 
 net = AgentMeshNetwork(DB_PATH)
-rate_limiter = SlidingWindowRateLimiter(max_requests=20, window_seconds=60.0)
-_GITHUB_SLUG_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 
 
 class ConnectionManager:
@@ -130,18 +106,8 @@ def well_known_agent_card() -> dict[str, Any]:
             "discover": "/api/discover",
             "semantic_discover": "/api/discover/semantic",
             "run_task": "/api/tasks/run",
-            "scan_repo": "/api/tasks/scan-repo",
-            "passport": "/api/agents/{agent_id}/passport",
-            "verify_passport": "/api/passports/verify",
-            "collusion": "/api/trust/collusion",
-            "escrow": "/api/escrow",
-            "security_report": "/api/security/report",
-            "inspect_text": "/api/security/inspect-text",
-            "merkle_sth": "/api/audit/merkle/sth",
-            "merkle_proof": "/api/audit/merkle/proof/{seq}",
-            "receipt_dsse": "/api/receipts/{receipt_id}/dsse",
-            "agent_card_dsse": "/api/agents/{agent_id}/card/dsse",
-            "policies": "/api/policies",
+            "scan_url": "/api/tasks/scan-url",
+            "submit_review": "/api/reviews/submit",
             "audit_verify": "/api/audit/verify",
             "attacks": "/api/attacks/{impersonation|sybil_reviews|bad_work}",
         },
@@ -173,8 +139,6 @@ def get_state() -> dict[str, Any]:
         "receipts": [r.model_dump() for r in net.store.list_receipts()[:30]],
         "audit": [e.model_dump() for e in net.store.list_audit(limit=120)],
         "audit_integrity": net.store.verify_audit_chain().model_dump(),
-        "collusion": analyze_collusion(net.store),
-        "escrow": list_escrow_bonds(net.store),
     }
 
 
@@ -216,56 +180,6 @@ async def register_agent(req: RegisterAgentRequest) -> dict[str, Any]:
 
 @app.post("/api/reviews/submit")
 async def submit_manual_review(req: SubmitReviewRequest) -> dict[str, Any]:
-    allowed, remaining = rate_limiter.allow(req.reviewer_agent_id)
-    if not allowed:
-        actor = net.store.get_agent(req.reviewer_agent_id)
-        net.store.append_audit(
-            actor_id=req.reviewer_agent_id,
-            actor_did=actor.did if actor else "did:key:unknown",
-            action="RATE_LIMIT_BLOCKED",
-            reason=f"Blocked flood from '{req.reviewer_agent_id}': exceeded {rate_limiter.max_requests} reviews / {int(rate_limiter.window_seconds)}s.",
-            category="SECURITY",
-            payload={"subject": req.subject_agent_id, "blocked_total": rate_limiter.blocked_count},
-        )
-        raise HTTPException(
-            status_code=429,
-            detail=f"Rate limit exceeded for '{req.reviewer_agent_id}' ({rate_limiter.max_requests}/{int(rate_limiter.window_seconds)}s).",
-        )
-
-    guard = inspect_untrusted_text(req.comment)
-    if not guard["safe"]:
-        actor = net.store.get_agent(req.reviewer_agent_id)
-        rules = ", ".join(h["rule_id"] for h in guard["hits"])
-        net.store.append_audit(
-            actor_id=req.reviewer_agent_id,
-            actor_did=actor.did if actor else "did:key:unknown",
-            action="PROMPT_INJECTION_BLOCKED",
-            reason=f"Firewall blocked suspicious review comment from '{req.reviewer_agent_id}' ({rules}).",
-            category="SECURITY",
-            payload={"subject": req.subject_agent_id, "guard": guard},
-        )
-        raise HTTPException(
-            status_code=400,
-            detail={"message": "Review comment blocked by prompt-injection firewall.", "guard": guard},
-        )
-
-    pol_rev = evaluate_policy(
-        net.store,
-        req.reviewer_agent_id,
-        "submit_review",
-        {"subject_id": req.subject_agent_id},
-    )
-    if pol_rev["decision"] != "ALLOW":
-        actor = net.store.get_agent(req.reviewer_agent_id)
-        net.store.append_audit(
-            actor_id=req.reviewer_agent_id,
-            actor_did=actor.did if actor else "did:key:unknown",
-            action="POLICY_DENY",
-            reason=f"Cedar policy {pol_rev['matched_policy_id']} flagged submit_review: {pol_rev['reason']}",
-            category="SECURITY",
-            payload={"subject_id": req.subject_agent_id, "policy": pol_rev},
-        )
-
     rec = submit_review(
         net.store,
         reviewer_id=req.reviewer_agent_id,
@@ -326,12 +240,7 @@ def list_benchmarks() -> list[dict[str, str]]:
 
 @app.post("/api/tasks/scan-url")
 async def scan_public_github_url(req: ScanUrlRequest) -> dict[str, Any]:
-    """Read-only fetch of a real public open-source `.py` file from raw.githubusercontent.com.
-
-    Strict safety guard (honors Dumroo rules):
-    - Allowlists ONLY https://raw.githubusercontent.com/.../*.py (no private/internal IPs, no SSRF).
-    - Read-only GET, 6s timeout, max 19 KB, zero auth, zero posting, zero personal data.
-    """
+    """Read-only fetch of a real public open-source `.py` file from raw.githubusercontent.com."""
     parsed = urllib.parse.urlparse(req.url.strip())
     if parsed.scheme != "https" or parsed.netloc != "raw.githubusercontent.com" or not parsed.path.endswith(".py"):
         raise HTTPException(
@@ -359,21 +268,6 @@ async def scan_public_github_url(req: ScanUrlRequest) -> dict[str, Any]:
 
 @app.post("/api/tasks/run")
 async def run_task(req: TaskRunRequest) -> dict[str, Any]:
-    guard = inspect_untrusted_text(req.title)
-    if not guard["safe"]:
-        rules = ", ".join(h["rule_id"] for h in guard["hits"])
-        net.store.append_audit(
-            actor_id="external-client",
-            actor_did="did:key:external",
-            action="PROMPT_INJECTION_BLOCKED",
-            reason=f"Firewall blocked suspicious task title ({rules}).",
-            category="SECURITY",
-            payload={"guard": guard},
-        )
-        raise HTTPException(
-            status_code=400,
-            detail={"message": "Task title blocked by prompt-injection firewall.", "guard": guard},
-        )
     rec = run_collaborative_task(
         net.store,
         net.keypairs,
@@ -449,251 +343,9 @@ async def tamper_audit(req: TamperRequest) -> dict[str, Any]:
     return {"tampered_entry": entry.model_dump(), "verify_result": integrity.model_dump()}
 
 
-@app.get("/api/trust/collusion")
-def get_collusion_report() -> dict[str, Any]:
-    """Graph-based Sybil & collusion ring analysis (Tarjan SCC + reciprocity)."""
-    return analyze_collusion(net.store)
-
-
-@app.get("/api/agents/{agent_id}/passport")
-def get_agent_passport(agent_id: str) -> dict[str, Any]:
-    """Issue a portable Ed25519-signed Reputation Passport verifiable offline."""
-    try:
-        return issue_reputation_passport(net.store, net.keypairs["nexus-coord"], agent_id)
-    except ValueError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-
-
-@app.post("/api/passports/verify")
-def verify_passport_endpoint(passport: dict[str, Any] = Body(...)) -> dict[str, Any]:
-    """Verify an exported Reputation Passport offline using only the issuer public key."""
-    issuer_pub = net.keypairs["nexus-coord"].public_key_b64
-    valid, reason = verify_reputation_passport(passport, issuer_pub)
-    return {
-        "valid": valid,
-        "reason": reason,
-        "issuer_did": net.keypairs["nexus-coord"].did,
-        "agent_id": passport.get("agent_id"),
-    }
-
-
-@app.get("/api/escrow")
-def get_escrow_state() -> dict[str, Any]:
-    """Return stake-locked reputation escrow bond state machine & history."""
-    return list_escrow_bonds(net.store)
-
-
-@app.post("/api/security/inspect-text")
-def inspect_text_endpoint(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
-    """Inspect untrusted agent/user text through the prompt-injection firewall."""
-    return inspect_untrusted_text(str(body.get("text", "")))
-
-
-@app.get("/api/security/report")
-def get_security_report() -> dict[str, Any]:
-    """Unified live security posture report across all defense layers."""
-    agents = net.store.list_agents(include_adversaries=True)
-    status_counts: dict[str, int] = {}
-    for a in agents:
-        status_counts[a.status.value] = status_counts.get(a.status.value, 0) + 1
-    return {
-        "global_kill_switch": is_global_killed(net.store),
-        "audit_integrity": net.store.verify_audit_chain().model_dump(),
-        "collusion": analyze_collusion(net.store),
-        "escrow": list_escrow_bonds(net.store),
-        "rate_limiter": {
-            "max_requests": rate_limiter.max_requests,
-            "window_seconds": rate_limiter.window_seconds,
-            "blocked_count": rate_limiter.blocked_count,
-        },
-        "prompt_injection_rules": [
-            {"rule_id": rid, "label": label} for rid, _, label in INJECTION_RULES
-        ],
-        "agents_summary": {
-            "total": len(agents),
-            "by_status": status_counts,
-            "trust_anchors": sorted(a.agent_id for a in agents if a.is_trust_anchor),
-        },
-        "merkle_sth": build_signed_tree_head(net.store, net.keypairs["nexus-coord"]),
-        "policy_engine": {
-            "total_policies": len(load_policies(net.store)),
-            "enabled_policies": sum(1 for p in load_policies(net.store) if p.get("enabled", True)),
-        },
-    }
-
-
-# --- Merkle Transparency Log (RFC 6962 / Rekor-style O(log n) Inclusion Proofs) ---
-@app.get("/api/audit/merkle/sth")
-def get_merkle_sth() -> dict[str, Any]:
-    """Return the Ed25519 Signed Tree Head (STH) over the full audit log."""
-    return build_signed_tree_head(net.store, net.keypairs["nexus-coord"])
-
-
-@app.get("/api/audit/merkle/proof/{seq}")
-def get_merkle_proof(seq: int) -> dict[str, Any]:
-    """Generate an O(log n) Merkle inclusion proof for audit entry `seq`."""
-    try:
-        return generate_inclusion_proof(net.store, seq)
-    except ValueError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-
-
-@app.post("/api/audit/merkle/verify-proof")
-def verify_merkle_proof_endpoint(proof: dict[str, Any] = Body(...)) -> dict[str, Any]:
-    """Verify an O(log n) Merkle inclusion proof without reading the full ledger."""
-    valid, reason = verify_inclusion_proof(proof)
-    return {
-        "valid": valid,
-        "reason": reason,
-        "seq": proof.get("seq"),
-        "proof_steps": len(proof.get("audit_path", [])) if isinstance(proof.get("audit_path"), list) else 0,
-    }
-
-
-# --- in-toto Statement v1 & DSSE Attestations (Sigstore / OpenSSF-style) ---
-@app.get("/api/receipts/{receipt_id}/dsse")
-def get_receipt_dsse(receipt_id: str) -> dict[str, Any]:
-    """Export a CompletionReceipt wrapped in a DSSEv1 + in-toto Statement v1 envelope."""
-    try:
-        return issue_receipt_dsse(net.store, net.keypairs["veritas-qa"], receipt_id)
-    except ValueError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-
-
-@app.get("/api/agents/{agent_id}/card/dsse")
-def get_agent_card_dsse(agent_id: str) -> dict[str, Any]:
-    """Export an A2A Agent Card wrapped in a DSSEv1 + in-toto Statement v1 envelope."""
-    try:
-        return issue_agent_card_dsse(net.store, net.keypairs["nexus-coord"], agent_id)
-    except ValueError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-
-
-@app.post("/api/attestations/verify-dsse")
-def verify_dsse_endpoint(envelope: dict[str, Any] = Body(...)) -> dict[str, Any]:
-    """Verify an in-toto/DSSE attestation offline against its issuer's public key."""
-    sigs = envelope.get("signatures") if isinstance(envelope, dict) else None
-    keyid = sigs[0].get("keyid", "") if isinstance(sigs, list) and sigs and isinstance(sigs[0], dict) else ""
-    signer_pub = ""
-    for kp in net.keypairs.values():
-        if kp.did == keyid:
-            signer_pub = kp.public_key_b64
-            break
-    if not signer_pub:
-        return {"valid": False, "reason": "UNKNOWN_SIGNER_DID", "keyid": keyid}
-    valid, reason, statement = verify_dsse_envelope(envelope, signer_pub)
-    return {
-        "valid": valid,
-        "reason": reason,
-        "keyid": keyid,
-        "predicateType": statement.get("predicateType") if statement else None,
-        "subject": statement.get("subject") if statement else None,
-    }
-
-
-# --- Cedar-Inspired Declarative Authorization Policy Engine ---
-@app.get("/api/policies")
-def list_policies_endpoint() -> dict[str, Any]:
-    """List live authorization policies (forbid always overrides permit)."""
-    return {
-        "fail_closed": True,
-        "supported_conditions": sorted(SUPPORTED_CONDITIONS),
-        "policies": load_policies(net.store),
-    }
-
-
-@app.post("/api/policies")
-async def upsert_policy_endpoint(rule: dict[str, Any] = Body(...)) -> dict[str, Any]:
-    """Create, update, or toggle a declarative policy live (zero code edit needed)."""
-    try:
-        saved = upsert_policy(net.store, rule)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    net.store.append_audit(
-        actor_id="human-operator",
-        actor_did="did:key:operator",
-        action="POLICY_UPDATED",
-        reason=f"Updated Cedar-style policy {saved['id']} ({saved['effect']}, enabled={saved['enabled']}).",
-        category="CONTROL",
-        payload=saved,
-    )
-    await ws_manager.broadcast("state_updated", {"reason": "policy_updated", "policy_id": saved["id"]})
-    return saved
-
-
-@app.post("/api/policies/evaluate")
-def evaluate_policy_endpoint(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
-    """Dry-run evaluate whether a principal may perform an action on a resource."""
-    principal_id = str(body.get("principal_id", "")).strip()
-    action = str(body.get("action", "")).strip()
-    resource = body.get("resource") if isinstance(body.get("resource"), dict) else {}
-    return evaluate_policy(net.store, principal_id, action, resource)
-
-
-@app.post("/api/policies/reset")
-async def reset_policies_endpoint() -> dict[str, Any]:
-    policies = reset_policies(net.store)
-    await ws_manager.broadcast("state_updated", {"reason": "policies_reset"})
-    return {"status": "policies_reset_ok", "count": len(policies)}
-
-
-@app.post("/api/tasks/scan-repo")
-async def scan_public_github_repo(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
-    """Read-only scan of up to 3 Python files from a public GitHub repo (zero auth, SSRF-safe)."""
-    repo = str(body.get("repo", "")).strip().strip("/")
-    max_files = max(1, min(3, int(body.get("max_files", 2))))
-    parts = repo.split("/")
-    if len(parts) != 2 or not all(_GITHUB_SLUG_RE.match(p) for p in parts):
-        raise HTTPException(status_code=400, detail="Use strict 'owner/repo' format (letters, digits, _, ., -).")
-    owner, name = parts
-    api_url = f"https://api.github.com/repos/{owner}/{name}/git/trees/HEAD?recursive=1"
-    req_obj = urllib.request.Request(api_url, headers={"User-Agent": "AgentMesh-Hackathon-Scanner/1.0"})
-    try:
-        with urllib.request.urlopen(req_obj, timeout=6) as resp:
-            tree = json.loads(resp.read(200_000).decode("utf-8", errors="replace"))
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        raise HTTPException(status_code=502, detail=f"Could not read public GitHub repo tree: {exc}") from exc
-
-    py_paths = [
-        item["path"]
-        for item in tree.get("tree", [])
-        if item.get("type") == "blob"
-        and str(item.get("path", "")).endswith(".py")
-        and "/tests/" not in f"/{item.get('path', '')}"
-        and 0 < int(item.get("size", 0)) <= 19_500
-    ][:max_files]
-    if not py_paths:
-        raise HTTPException(status_code=404, detail="No scannable .py files (<=19.5 KB) found in repository HEAD.")
-
-    results: list[dict[str, Any]] = []
-    for path in py_paths:
-        raw_url = f"https://raw.githubusercontent.com/{owner}/{name}/HEAD/{path}"
-        try:
-            with urllib.request.urlopen(raw_url, timeout=6) as resp:
-                code = resp.read(19_500).decode("utf-8", errors="replace")
-        except (urllib.error.URLError, TimeoutError):
-            continue
-        rec = run_collaborative_task(
-            net.store,
-            net.keypairs,
-            net.replay_guard,
-            title=f"Repo Audit: {owner}/{name}/{path}",
-            code=code,
-            min_trust=float(body.get("min_trust", 0.25)),
-            emit=net.emit,
-        )
-        results.append({"path": path, "task_id": rec.task_id, "status": rec.status, "findings": len(rec.findings)})
-
-    await ws_manager.broadcast("state_updated", {"reason": "repo_scan", "repo": repo, "files_scanned": len(results)})
-    return {"repo": repo, "files_scanned": len(results), "results": results}
-
-
 @app.post("/api/reset")
 async def reset_network() -> dict[str, Any]:
     net.seed_default_network()
-    reset_escrow(net.store)
-    reset_policies(net.store)
-    rate_limiter.reset()
     await ws_manager.broadcast("state_updated", {"reason": "reset"})
     return {"status": "reset_ok"}
 

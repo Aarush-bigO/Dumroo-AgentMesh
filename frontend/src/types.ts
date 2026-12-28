@@ -167,99 +167,6 @@ export interface AuditVerifyResult {
   detail: string;
 }
 
-export interface CollusionRing {
-  members: string[];
-  size: number;
-  internal_edges: number;
-  density: number;
-  isolated_from_anchors: boolean;
-  risk_score: number;
-  verdict: string;
-}
-
-export interface CollusionReport {
-  total_agents: number;
-  total_reviews_analyzed: number;
-  directed_edges: number;
-  mutual_pairs_count: number;
-  self_review_attempts: number;
-  global_reciprocity_ratio: number;
-  collusion_rings_detected: number;
-  rings: CollusionRing[];
-}
-
-export interface EscrowBond {
-  bond_id: string;
-  task_id: string;
-  agent_id: string;
-  bond_amount: number;
-  status: string;
-  reason: string;
-  created_at: string;
-  settled_at?: string | null;
-}
-
-export interface EscrowSummary {
-  total_bonds: number;
-  locked_reputation: number;
-  released_reputation: number;
-  forfeited_reputation: number;
-  bonds: EscrowBond[];
-}
-
-export interface MerkleSTH {
-  schema: string;
-  tree_size: number;
-  root_hash: string;
-  latest_seq: number;
-  issuer_agent_id: string;
-  issuer_did: string;
-  timestamp: string;
-  signature_b64: string;
-}
-
-export interface MerkleProof {
-  schema: string;
-  seq: number;
-  action: string;
-  actor_id: string;
-  entry_hash: string;
-  leaf_index: number;
-  leaf_hash: string;
-  tree_size: number;
-  proof_steps: number;
-  root_hash: string;
-  audit_path: Array<{ position: "left" | "right"; hash: string }>;
-}
-
-export interface CedarPolicy {
-  id: string;
-  effect: "forbid" | "permit";
-  action: string;
-  enabled: boolean;
-  condition: string;
-  threshold: number | null;
-  description: string;
-  cedar: string;
-}
-
-export interface PolicyEvalResult {
-  decision: "ALLOW" | "DENY";
-  effect: string;
-  matched_policy_id: string;
-  principal_id: string;
-  action: string;
-  reason: string;
-  cedar?: string;
-  evaluated_count: number;
-}
-
-export interface InspectTextResult {
-  safe: boolean;
-  risk_level: "LOW" | "MEDIUM" | "HIGH";
-  hits: Array<{ rule_id: string; label: string; matched: string }>;
-}
-
 export interface MeshState {
   global_kill_switch: boolean;
   sample_code: string;
@@ -279,6 +186,4 @@ export interface MeshState {
   receipts: CompletionReceipt[];
   audit: AuditEntry[];
   audit_integrity: AuditVerifyResult;
-  collusion?: CollusionReport;
-  escrow?: EscrowSummary;
 }

@@ -33,7 +33,6 @@ import { FlamNav } from "./components/flam/FlamNav";
 import { OrchestrationCanvas } from "./components/flam/OrchestrationCanvas";
 import { PillarsShowcase } from "./components/flam/PillarsShowcase";
 import { SemanticDiscoveryCard } from "./components/SemanticDiscoveryCard";
-import { SecurityLab } from "./components/SecurityLab";
 import { TaskLab } from "./components/TaskLab";
 import type { DiscoveryResult, MeshState } from "./types";
 
@@ -465,16 +464,6 @@ export function App() {
               </details>
             </div>
           </div>
-
-          <SecurityLab
-            agents={state.agents}
-            receipts={state.receipts}
-            collusion={state.collusion}
-            escrow={state.escrow}
-            totalAuditEntries={state.audit_integrity.total_entries}
-            onRefresh={refresh}
-            flash={flash}
-          />
 
           <AuditLedger agents={state.agents} audit={state.audit} integrity={state.audit_integrity} onVerify={handleVerify} onTamper={handleTamper} onSubmitReview={handleSubmitReview} />
         </div>

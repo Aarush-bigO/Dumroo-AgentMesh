@@ -11,10 +11,9 @@ chmod +x scripts/start.sh
 ./scripts/start.sh
 ```
 
-Open **http://127.0.0.1:8000** for the **Mission Control UI**:
-- **Mission Control Tab:** Interactive **`FlowCanvas 2D` (`@xyflow/react`)** + lazy-loaded **`WebGL 3D` (`reagraph`)** graph switcher, `Replay Handoff` animation, **6-card Telemetry Strip**, signed A2A Agent Card inspector with **`+ Add Agent`**, **Semantic Partner Discovery** (Likeminds-style), and an editable 3-agent Python security audit lab (`Findings & Patch`, unified `Security Diff`, `AgentNeo`-style `Trace Waterfall`, `Receipts & Tokens`).
-- **Attack Arena Tab:** One-click buttons to launch all 3 mandatory attacks live and inspect probe-by-probe evidence, Naive vs EigenTrust-lite visual bars, slashing deltas, and honest limitations.
-- **Audit & Trust Ledger Tab:** Full reputation matrix, **Live Fake-Review Guard Tester**, filterable "What & Why" trace table, plus **Simulate 1-Byte Tamper** and **Verify Chain Integrity** for the SHA-256 hash-chained ledger.
+Open **http://127.0.0.1:8000**:
+- **Flagship Showcase (`#/home` & `#/agents/<id>`):** Editorial dark-luxury overview of the 5 core pillars, interactive **3D PBR Agent Orbs** with dedicated subpages, and the **Live Attack Accordion** (`Run All 3 Attacks` with probe-by-probe evidence, Naive vs EigenTrust-lite comparison, slashing deltas, and honest limitations).
+- **Developer Console (`#/console`):** Interactive **`2D Flow` (`@xyflow/react`)** + lazy-loaded **`3D WebGL` (`reagraph`)** topology switcher with `Replay Handoff`, **6-card Telemetry Strip**, signed A2A Agent Card inspector with **`+ Add Agent`**, **Semantic Partner Discovery** (Likeminds-style), editable 3-agent Python AST security lab (CWE presets, public GitHub `.py` scanner, unified `Security Diff`, `Trace Waterfall`, `Receipts & Tokens`), **Live Fake-Review Guard Tester**, global **Kill All** switch, and **SHA-256 1-Byte Tamper Detection**.
 
 ### Manual Backend + Frontend Dev Mode
 ```bash
@@ -55,19 +54,12 @@ cd frontend && npm install && npm run dev
 - `GET /api/discover?capability=code_remediation&min_trust=0.25` — Exact autonomous discovery with explanations
 - `GET /api/discover/semantic?q=detect+SQL+injection` — Likeminds-style natural-language semantic discovery
 - `POST /api/reviews/submit` — Live receipt-gated review endpoint (blocks self & unverified reviews)
-- `POST /api/tasks/run` — Run 3-agent collaborative security audit & patch (with stake-locked escrow bonds)
-- `POST /api/tasks/scan-url` & `POST /api/tasks/scan-repo` — Read-only public GitHub `.py` / repo audit (SSRF-safe allowlist, zero auth)
-- `GET /api/trust/collusion` — Tarjan SCC Sybil & collusion ring detector across the review graph
-- `GET /api/agents/{id}/passport` & `POST /api/passports/verify` — Portable Ed25519-signed offline Reputation Passports
-- `GET /api/escrow` — Stake-locked reputation escrow bond state machine (`LOCKED → RELEASED | FORFEITED`)
-- `POST /api/security/inspect-text` & `GET /api/security/report` — Prompt-injection firewall (`PI-001`..`PI-005`), rate limiter & unified posture report
+- `POST /api/tasks/run` — Run 3-agent collaborative security audit & patch
+- `POST /api/tasks/scan-url` — Read-only public GitHub `.py` audit (SSRF-safe allowlist, zero auth)
 - `POST /api/attacks/{impersonation|sybil_reviews|bad_work}` — Trigger live attacks
 - `POST /api/control/kill` / `POST /api/control/resume` — Global emergency stop
 - `POST /api/control/agents/{id}/{pause|resume|quarantine|revoke}` — Per-agent controls
 - `GET /api/audit/verify` & `POST /api/audit/tamper-test` — SHA-256 ledger integrity check
-- `GET /api/audit/merkle/sth`, `GET /api/audit/merkle/proof/{seq}`, `POST /api/audit/merkle/verify-proof` — RFC 6962 / Rekor-style $O(\log n)$ Merkle inclusion proofs
-- `GET /api/receipts/{id}/dsse`, `GET /api/agents/{id}/card/dsse`, `POST /api/attestations/verify-dsse` — in-toto Statement v1 + DSSEv1 PAE attestations (Sigstore/OpenSSF standard)
-- `GET /api/policies`, `POST /api/policies`, `POST /api/policies/evaluate`, `POST /api/policies/reset` — Live-editable Cedar-inspired fail-closed policy engine (`forbid` overrides `permit`)
 
 ## Documentation
 - [One-Page Design Document](docs/ONE_PAGE_DESIGN.md) — Architecture, exact attack verdicts, honest limitations, omissions, and AI log.

@@ -22,13 +22,11 @@ from .crypto import (
     verify_envelope,
 )
 from .discovery import discover_partner
-from .escrow import DEFAULT_BOND, lock_bond, settle_bond
 from .models import (
     AttenuationToken,
     DiscoveryResult,
     TaskRecord,
 )
-from .policy import evaluate_policy
 from .store import MeshStore, utc_now_iso
 from .trust import (
     BAD_WORK_SLASH,
@@ -67,7 +65,6 @@ def run_collaborative_task(
     discovery_logs: list[DiscoveryResult] = []
     attenuation_tokens: list[AttenuationToken] = []
     selected: dict[str, str] = {}
-    locked_bonds: dict[str, dict[str, Any]] = {}
 
     def _trace(step: str, actor: str, target: str, status: str, why: str, data: dict[str, Any] | None = None) -> None:
         item = {
@@ -84,22 +81,6 @@ def run_collaborative_task(
             emit("task_trace", {"task_id": task_id, **item})
 
     def _halt(reason: str) -> TaskRecord:
-        for role_key, bond in list(locked_bonds.items()):
-            settle_bond(
-                store,
-                bond["bond_id"],
-                passed=True,
-                reason=f"Task halted before QA ({reason}); {role_key} bond returned.",
-            )
-            store.append_audit(
-                actor_id="nexus-coord",
-                actor_did=keypairs["nexus-coord"].did,
-                action="ESCROW_RELEASED",
-                reason=f"Returned {bond['bond_amount']:.2f} bond for {bond['agent_id']} because task halted before QA.",
-                category="CONTROL",
-                payload={"task_id": task_id, "bond_id": bond["bond_id"], "agent_id": bond["agent_id"]},
-            )
-        locked_bonds.clear()
         store.append_audit(
             actor_id="nexus-coord",
             actor_did=keypairs["nexus-coord"].did,
@@ -193,21 +174,10 @@ def run_collaborative_task(
     patcher_id = selected["patcher"]
     verifier_id = selected["verifier"]
 
-    # Step 2: Check kill-switch, Cedar policy & issue capability-scoped attenuation token -> Analyst
+    # Step 2: Check kill-switch & issue capability-scoped attenuation token -> Analyst
     ok, msg = check_can_execute(store, analyst_id)
     if not ok:
         return _halt(msg)
-    pol_analyst = evaluate_policy(store, analyst_id, "security_scan")
-    if pol_analyst["decision"] != "ALLOW":
-        store.append_audit(
-            actor_id=analyst_id,
-            actor_did=store.get_agent(analyst_id).did if store.get_agent(analyst_id) else "did:key:unknown",
-            action="POLICY_DENY",
-            reason=f"Cedar policy {pol_analyst['matched_policy_id']} denied security_scan: {pol_analyst['reason']}",
-            category="SECURITY",
-            payload={"task_id": task_id, "policy": pol_analyst},
-        )
-        return _halt(f"POLICY_DENY ({pol_analyst['matched_policy_id']}): {pol_analyst['reason']}")
 
     analyst_profile = store.get_agent(analyst_id)
     assert analyst_profile is not None
@@ -238,18 +208,6 @@ def run_collaborative_task(
     if not env_ok:
         return _halt(f"Handshake verification failed for {analyst_id}: {env_reason}")
 
-    # Lock analyst reputation bond before execution
-    analyst_bond = lock_bond(store, task_id, analyst_id, bond_amount=round(DEFAULT_BOND / 2, 4))
-    locked_bonds["analyst"] = analyst_bond
-    store.append_audit(
-        actor_id=analyst_id,
-        actor_did=analyst_profile.did,
-        action="ESCROW_LOCKED",
-        reason=f"Locked {analyst_bond['bond_amount']:.2f} reputation bond ({analyst_bond['bond_id']}) prior to security scan.",
-        category="TRUST",
-        payload={"task_id": task_id, "bond_id": analyst_bond["bond_id"], "bond_amount": analyst_bond["bond_amount"]},
-    )
-
     findings = scan_python_security(code)
     store.append_audit(
         actor_id=analyst_id,
@@ -257,32 +215,21 @@ def run_collaborative_task(
         action="HANDOFF_SECURITY_SCAN",
         reason=f"{analyst_id} verified Coordinator Ed25519 signature + attenuated token ['code:read'] and found {len(findings)} security issue(s).",
         category="HANDOFF",
-        payload={"task_id": task_id, "finding_count": len(findings), "nonce": env_to_analyst.nonce, "bond_id": analyst_bond["bond_id"]},
+        payload={"task_id": task_id, "finding_count": len(findings), "nonce": env_to_analyst.nonce},
     )
     _trace(
         "security_scan",
         analyst_id,
         patcher_id,
         "OK",
-        f"Verified Ed25519 envelope, locked {analyst_bond['bond_amount']:.2f} bond & reported {len(findings)} AST/security finding(s).",
-        {"finding_count": len(findings), "escrow_bond_id": analyst_bond["bond_id"]},
+        f"Verified Ed25519 envelope & attenuation token; reported {len(findings)} AST/security finding(s).",
+        {"finding_count": len(findings)},
     )
 
     # Step 3: Patcher execution (honest or shoddy adversary!)
     ok, msg = check_can_execute(store, patcher_id)
     if not ok:
         return _halt(msg)
-    pol_patcher = evaluate_policy(store, patcher_id, "code_remediation")
-    if pol_patcher["decision"] != "ALLOW":
-        store.append_audit(
-            actor_id=patcher_id,
-            actor_did=store.get_agent(patcher_id).did if store.get_agent(patcher_id) else "did:key:unknown",
-            action="POLICY_DENY",
-            reason=f"Cedar policy {pol_patcher['matched_policy_id']} denied code_remediation: {pol_patcher['reason']}",
-            category="SECURITY",
-            payload={"task_id": task_id, "policy": pol_patcher},
-        )
-        return _halt(f"POLICY_DENY ({pol_patcher['matched_policy_id']}): {pol_patcher['reason']}")
 
     patcher_profile = store.get_agent(patcher_id)
     assert patcher_profile is not None
@@ -309,18 +256,6 @@ def run_collaborative_task(
     if not env_ok:
         return _halt(f"Handoff from {analyst_id} failed: {env_reason}")
 
-    # Lock patcher reputation bond before execution
-    patcher_bond = lock_bond(store, task_id, patcher_id, bond_amount=DEFAULT_BOND)
-    locked_bonds["patcher"] = patcher_bond
-    store.append_audit(
-        actor_id=patcher_id,
-        actor_did=patcher_profile.did,
-        action="ESCROW_LOCKED",
-        reason=f"Locked {patcher_bond['bond_amount']:.2f} reputation bond ({patcher_bond['bond_id']}) prior to patch submission.",
-        category="TRUST",
-        payload={"task_id": task_id, "bond_id": patcher_bond["bond_id"], "bond_amount": patcher_bond["bond_amount"]},
-    )
-
     if patcher_profile.is_adversary and patcher_id == "shoddy-coder":
         patch = build_shoddy_patch(code)
     else:
@@ -332,32 +267,21 @@ def run_collaborative_task(
         action="HANDOFF_PATCH_SUBMITTED",
         reason=f"{patcher_id} submitted remediation patch ({len(patch.fixes_applied)} edits) to verifier {verifier_id}.",
         category="HANDOFF",
-        payload={"task_id": task_id, "edits": len(patch.fixes_applied), "nonce": env_to_patcher.nonce, "bond_id": patcher_bond["bond_id"]},
+        payload={"task_id": task_id, "edits": len(patch.fixes_applied), "nonce": env_to_patcher.nonce},
     )
     _trace(
         "code_remediation",
         patcher_id,
         verifier_id,
         "OK",
-        f"Locked {patcher_bond['bond_amount']:.2f} bond & submitted patch with {len(patch.fixes_applied)} edit(s) for independent QA.",
-        {"edits": len(patch.fixes_applied), "escrow_bond_id": patcher_bond["bond_id"]},
+        f"Submitted patch with {len(patch.fixes_applied)} edit(s) for independent QA.",
+        {"edits": len(patch.fixes_applied)},
     )
 
     # Step 4: Independent Verifier (`veritas-qa`) checks ground truth & signs CompletionReceipts
     ok, msg = check_can_execute(store, verifier_id)
     if not ok:
         return _halt(msg)
-    pol_ver = evaluate_policy(store, verifier_id, "receipt_sign")
-    if pol_ver["decision"] != "ALLOW":
-        store.append_audit(
-            actor_id=verifier_id,
-            actor_did=store.get_agent(verifier_id).did if store.get_agent(verifier_id) else "did:key:unknown",
-            action="POLICY_DENY",
-            reason=f"Cedar policy {pol_ver['matched_policy_id']} denied receipt_sign: {pol_ver['reason']}",
-            category="SECURITY",
-            payload={"task_id": task_id, "policy": pol_ver},
-        )
-        return _halt(f"POLICY_DENY ({pol_ver['matched_policy_id']}): {pol_ver['reason']}")
 
     verifier_profile = store.get_agent(verifier_id)
     verifier_keys = keypairs[verifier_id]
@@ -383,22 +307,6 @@ def run_collaborative_task(
     store.save_receipt(receipt_patcher)
     store.save_receipt(receipt_analyst)
 
-    # Settle analyst escrow bond based on independent QA recall check
-    analyst_settled = settle_bond(
-        store,
-        locked_bonds.pop("analyst")["bond_id"],
-        passed=checks[0].passed,
-        reason="All ground-truth security issues accurately cited." if checks[0].passed else "Missed ground-truth security findings.",
-    )
-    store.append_audit(
-        actor_id=verifier_id,
-        actor_did=verifier_profile.did,
-        action="ESCROW_RELEASED" if checks[0].passed else "ESCROW_FORFEITED",
-        reason=f"Analyst bond {analyst_settled['bond_id']} ({analyst_settled['bond_amount']:.2f}) {analyst_settled['status']} for {analyst_id}.",
-        category="TRUST" if checks[0].passed else "SECURITY",
-        payload={"task_id": task_id, "bond_id": analyst_settled["bond_id"], "agent_id": analyst_id, "status": analyst_settled["status"]},
-    )
-
     # Update telemetry + reputation + receipt-gated peer reviews
     analyst_fresh = store.get_agent(analyst_id)
     assert analyst_fresh is not None
@@ -419,22 +327,6 @@ def run_collaborative_task(
         analyst_fresh.tasks_failed += 1
         store.upsert_agent(analyst_fresh)
 
-    # Settle patcher escrow bond based on independent QA verdict
-    patcher_settled = settle_bond(
-        store,
-        locked_bonds.pop("patcher")["bond_id"],
-        passed=passed,
-        reason=f"Independent QA {'passed' if passed else 'failed'} ({sum(c.passed for c in checks)}/{len(checks)} checks).",
-    )
-    store.append_audit(
-        actor_id=verifier_id,
-        actor_did=verifier_profile.did,
-        action="ESCROW_RELEASED" if passed else "ESCROW_FORFEITED",
-        reason=f"Patcher bond {patcher_settled['bond_id']} ({patcher_settled['bond_amount']:.2f}) {patcher_settled['status']} for {patcher_id}.",
-        category="TRUST" if passed else "SECURITY",
-        payload={"task_id": task_id, "bond_id": patcher_settled["bond_id"], "agent_id": patcher_id, "status": patcher_settled["status"]},
-    )
-
     patcher_fresh = store.get_agent(patcher_id)
     assert patcher_fresh is not None
     if passed:
@@ -454,17 +346,17 @@ def run_collaborative_task(
             actor_id=verifier_id,
             actor_did=verifier_profile.did,
             action="QA_VERIFIED_PASS",
-            reason=f"Independent QA passed ({quality_score:.0%}). Signed CompletionReceipt issued, bond released & trust rewarded.",
+            reason=f"Independent QA passed ({quality_score:.0%}). Signed CompletionReceipt issued & trust rewarded.",
             category="TRUST",
-            payload={"task_id": task_id, "receipt_id": receipt_patcher.receipt_id, "quality_score": quality_score, "escrow_status": patcher_settled["status"]},
+            payload={"task_id": task_id, "receipt_id": receipt_patcher.receipt_id, "quality_score": quality_score},
         )
         _trace(
             "qa_verification",
             verifier_id,
             "nexus-coord",
             "PASS",
-            f"All {len(checks)} independent checks passed! Issued signed CompletionReceipt & released bond.",
-            {"receipt_id": receipt_patcher.receipt_id, "quality_score": quality_score, "escrow_status": patcher_settled["status"]},
+            f"All {len(checks)} independent checks passed! Issued signed CompletionReceipt.",
+            {"receipt_id": receipt_patcher.receipt_id, "quality_score": quality_score},
         )
         task_status = "COMPLETED"
     else:
@@ -481,14 +373,13 @@ def run_collaborative_task(
             actor_id=verifier_id,
             actor_did=verifier_profile.did,
             action="QA_VERIFIED_FAIL",
-            reason=f"Bad work caught by {verifier_id} ({quality_score:.0%}). Bond forfeited, slashed {patcher_id} & quarantined from discovery.",
+            reason=f"Bad work caught by {verifier_id} ({quality_score:.0%}). Slashed {patcher_id} & quarantined from discovery.",
             category="SECURITY",
             payload={
                 "task_id": task_id,
                 "receipt_id": receipt_patcher.receipt_id,
                 "worker": patcher_id,
                 "quality_score": quality_score,
-                "escrow_status": patcher_settled["status"],
                 "failed_checks": [c.name for c in checks if not c.passed],
             },
         )
@@ -497,8 +388,8 @@ def run_collaborative_task(
             verifier_id,
             patcher_id,
             "SLASHED",
-            f"Rejected bad work ({sum(c.passed for c in checks)}/{len(checks)} checks). Bond FORFEITED, slashed -{BAD_WORK_SLASH:.2f} & QUARANTINED.",
-            {"failed_checks": [c.name for c in checks if not c.passed], "escrow_status": patcher_settled["status"]},
+            f"Rejected bad work ({sum(c.passed for c in checks)}/{len(checks)} checks). Slashed -{BAD_WORK_SLASH:.2f} & QUARANTINED.",
+            {"failed_checks": [c.name for c in checks if not c.passed]},
         )
         task_status = "FAILED"
 

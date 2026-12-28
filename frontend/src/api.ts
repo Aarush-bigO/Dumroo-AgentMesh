@@ -1,16 +1,4 @@
-import type {
-  AgentProfile,
-  AttackReport,
-  AuditVerifyResult,
-  CedarPolicy,
-  DiscoveryResult,
-  InspectTextResult,
-  MerkleProof,
-  MerkleSTH,
-  MeshState,
-  PolicyEvalResult,
-  TaskRecord,
-} from "./types";
+import type { AgentProfile, AttackReport, AuditVerifyResult, DiscoveryResult, MeshState, TaskRecord } from "./types";
 
 export interface RegisterAgentPayload {
   agent_id: string;
@@ -97,42 +85,5 @@ export const api = {
     rating: number;
     comment: string;
   }) => req<ManualReviewResponse>("/api/reviews/submit", { method: "POST", body: JSON.stringify(payload) }),
-  getMerkleSTH: () => req<MerkleSTH>("/api/audit/merkle/sth"),
-  getMerkleProof: (seq: number) => req<MerkleProof>(`/api/audit/merkle/proof/${seq}`),
-  verifyMerkleProof: (proof: MerkleProof) =>
-    req<{ valid: boolean; reason: string; seq: number; proof_steps: number }>("/api/audit/merkle/verify-proof", {
-      method: "POST",
-      body: JSON.stringify(proof),
-    }),
-  getReceiptDSSE: (receiptId: string) => req<Record<string, unknown>>(`/api/receipts/${receiptId}/dsse`),
-  getAgentCardDSSE: (agentId: string) => req<Record<string, unknown>>(`/api/agents/${agentId}/card/dsse`),
-  verifyDSSE: (envelope: Record<string, unknown>) =>
-    req<{ valid: boolean; reason: string; keyid: string; predicateType?: string }>("/api/attestations/verify-dsse", {
-      method: "POST",
-      body: JSON.stringify(envelope),
-    }),
-  getAgentPassport: (agentId: string) => req<Record<string, unknown>>(`/api/agents/${agentId}/passport`),
-  verifyPassport: (passport: Record<string, unknown>) =>
-    req<{ valid: boolean; reason: string; agent_id?: string }>("/api/passports/verify", {
-      method: "POST",
-      body: JSON.stringify(passport),
-    }),
-  getPolicies: () =>
-    req<{ fail_closed: boolean; supported_conditions: string[]; policies: CedarPolicy[] }>("/api/policies"),
-  upsertPolicy: (rule: Partial<CedarPolicy> & { id: string; effect: "forbid" | "permit"; condition: string }) =>
-    req<CedarPolicy>("/api/policies", { method: "POST", body: JSON.stringify(rule) }),
-  evaluatePolicy: (principal_id: string, action: string, resource: Record<string, unknown> = {}) =>
-    req<PolicyEvalResult>("/api/policies/evaluate", {
-      method: "POST",
-      body: JSON.stringify({ principal_id, action, resource }),
-    }),
-  resetPolicies: () => req("/api/policies/reset", { method: "POST" }),
-  inspectText: (text: string) =>
-    req<InspectTextResult>("/api/security/inspect-text", { method: "POST", body: JSON.stringify({ text }) }),
-  scanGithubRepo: (repo: string, max_files = 2) =>
-    req<{ repo: string; files_scanned: number; results: Array<{ path: string; task_id: string; status: string; findings: number }> }>(
-      "/api/tasks/scan-repo",
-      { method: "POST", body: JSON.stringify({ repo, max_files }) }
-    ),
   resetNetwork: () => req("/api/reset", { method: "POST" }),
 };
