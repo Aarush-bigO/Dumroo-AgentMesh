@@ -1,0 +1,127 @@
+import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { VolumetricParticles } from "./CinemaFX";
+
+const AUDIENCES = ["Dumroo Judges", "Security Teams", "AI Researchers", "Your Agents"];
+
+interface Props {
+  onRunAllAttacks: () => void;
+}
+
+export const DunesFooter: React.FC<Props> = ({ onRunAllAttacks }) => {
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setIdx((i) => (i + 1) % AUDIENCES.length), 2600);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <>
+      <section className="manifesto-band dot-matrix">
+        <svg className="orbital-arcs" viewBox="0 0 600 600" fill="none">
+          <circle cx="0" cy="0" r="180" stroke="rgba(255,255,255,0.28)" strokeWidth="1" />
+          <circle cx="0" cy="0" r="300" stroke="rgba(255,255,255,0.18)" strokeWidth="1" />
+          <circle cx="0" cy="0" r="430" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
+          <circle cx="0" cy="0" r="560" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+        </svg>
+        <h2 className="manifesto-h2 grad-cream-mint">
+          Powering the next wave
+          <br />
+          of agent trust
+        </h2>
+      </section>
+
+      <footer className="footer-wrap">
+        <div className="footer-plate glass-rim">
+          <img src="/assets/footer-dunes.jpg" alt="" className="footer-bg-img" />
+          <div className="volumetric-beam" aria-hidden="true" />
+          <VolumetricParticles count={34} tint="champagne" opacity={0.52} />
+          <div className="footer-scrim" />
+
+          <h2
+            style={{
+              position: "relative",
+              zIndex: 2,
+              margin: 0,
+              fontFamily: "var(--font-display)",
+              fontSize: "clamp(2.4rem, 5vw, 4.4rem)",
+              fontWeight: 500,
+              color: "#e6e3dc",
+              letterSpacing: "-0.03em",
+            }}
+          >
+            Built to be verified
+          </h2>
+
+          <div className="footer-cta-pill glass-rim">
+            <span>
+              Explore AgentMesh for{" "}
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={AUDIENCES[idx]}
+                  className="morph-word"
+                  initial={{ opacity: 0, filter: "blur(6px)", y: 4 }}
+                  animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+                  exit={{ opacity: 0, filter: "blur(6px)", y: -4 }}
+                  transition={{ duration: 0.35 }}
+                >
+                  {AUDIENCES[idx]}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+            <button className="btn-frosted" style={{ padding: "9px 20px", fontSize: 13 }} onClick={onRunAllAttacks}>
+              Run 3 Attacks
+            </button>
+          </div>
+
+          <div className="footer-card">
+            <div className="footer-grid">
+              <div>
+                <div className="grad-cream-mint" style={{ fontSize: 28, fontWeight: 500, lineHeight: 1.1 }}>
+                  Verifiable AI
+                  <br />
+                  Networks
+                </div>
+                <p style={{ color: "var(--text-muted)", fontSize: 13, marginTop: 14, maxWidth: 280 }}>
+                  Taking multi-agent collaboration beyond fragile prompts with Ed25519 identity, EigenTrust-lite reputation, and instant human control.
+                </p>
+              </div>
+              <div>
+                <div className="footer-col-title">Network</div>
+                <a className="footer-link" href="#pillars">Pillars</a>
+                <a className="footer-link" href="#agents">Agent Bento</a>
+                <a className="footer-link" href="#/console">Live Console</a>
+                <a className="footer-link" href="#/agents/sentinel-sec">Sentinel 1</a>
+              </div>
+              <div>
+                <div className="footer-col-title">Security</div>
+                <a className="footer-link" href="#attacks">Impersonation</a>
+                <a className="footer-link" href="#attacks">Sybil Reviews</a>
+                <a className="footer-link" href="#attacks">Bad Work QA</a>
+                <a className="footer-link" href="#/console">Audit Ledger</a>
+              </div>
+              <div>
+                <div className="footer-col-title">Endpoints</div>
+                <a className="footer-link" href="/.well-known/agent-card.json" target="_blank" rel="noreferrer">Agent Card JSON</a>
+                <a className="footer-link" href="/docs" target="_blank" rel="noreferrer">OpenAPI Docs</a>
+                <a className="footer-link" href="/api/audit/verify" target="_blank" rel="noreferrer">Verify Chain API</a>
+                <a className="footer-link" href="/api/health" target="_blank" rel="noreferrer">Health Check</a>
+              </div>
+              <div>
+                <div className="footer-col-title">Hackathon</div>
+                <span className="footer-link" style={{ opacity: 0.7 }}>Dumroo 2026</span>
+                <span className="footer-link" style={{ opacity: 0.7 }}>Problem 2</span>
+                <span className="footer-link" style={{ opacity: 0.7 }}>Zero API Keys</span>
+                <span className="footer-link" style={{ opacity: 0.7 }}>100% Original</span>
+              </div>
+            </div>
+            <div style={{ borderTop: "1px solid rgba(255,255,255,0.08)", marginTop: 34, paddingTop: 20, display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, fontSize: 12, color: "var(--text-dim)" }}>
+              <span>AgentMesh · Cryptographic Social Network for AI Agents</span>
+              <span>© 2026 Dumroo Hackathon · Test agent accounts · Public CWE/OWASP &amp; open-source benchmarks</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </>
+  );
+};

@@ -1,0 +1,7 @@
+_references/
+.venv/
+node_modules/
+.next/
+*.db
+__pycache__/
+.env
