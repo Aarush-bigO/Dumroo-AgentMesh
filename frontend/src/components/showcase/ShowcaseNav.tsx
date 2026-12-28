@@ -29,14 +29,27 @@ export const ShowcaseNav: React.FC<Props> = ({ totalEntries, defendedCount, onNa
   const [openMenu, setOpenMenu] = useState<"agents" | "defenses" | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const openedByHoverAtRef = useRef<number>(0);
 
   const openHover = (menu: "agents" | "defenses") => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
-    setOpenMenu(menu);
+    setOpenMenu((prev) => {
+      if (prev !== menu) openedByHoverAtRef.current = Date.now();
+      return menu;
+    });
+  };
+  const toggleClick = (menu: "agents" | "defenses") => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    setOpenMenu((prev) => {
+      if (prev === menu && Date.now() - openedByHoverAtRef.current < 400) {
+        return menu;
+      }
+      return prev === menu ? null : menu;
+    });
   };
   const scheduleClose = () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
-    closeTimerRef.current = window.setTimeout(() => setOpenMenu(null), 150);
+    closeTimerRef.current = window.setTimeout(() => setOpenMenu(null), 180);
   };
 
   useEffect(() => {
@@ -46,11 +59,16 @@ export const ShowcaseNav: React.FC<Props> = ({ totalEntries, defendedCount, onNa
         setOpenMenu(null);
       }
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenMenu(null);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("click", onDocClick);
+    document.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("click", onDocClick);
+      document.removeEventListener("keydown", onKeyDown);
     };
   }, []);
 
@@ -96,7 +114,8 @@ export const ShowcaseNav: React.FC<Props> = ({ totalEntries, defendedCount, onNa
             <button
               type="button"
               className={`nav-link ${openMenu === "agents" ? "nav-link-active" : ""}`}
-              onClick={() => setOpenMenu((m) => (m === "agents" ? null : "agents"))}
+              aria-expanded={openMenu === "agents"}
+              onClick={() => toggleClick("agents")}
               style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
             >
               Agents
@@ -148,7 +167,8 @@ export const ShowcaseNav: React.FC<Props> = ({ totalEntries, defendedCount, onNa
             <button
               type="button"
               className={`nav-link ${openMenu === "defenses" ? "nav-link-active" : ""}`}
-              onClick={() => setOpenMenu((m) => (m === "defenses" ? null : "defenses"))}
+              aria-expanded={openMenu === "defenses"}
+              onClick={() => toggleClick("defenses")}
               style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
             >
               Safety
