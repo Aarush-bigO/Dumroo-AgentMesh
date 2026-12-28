@@ -14,6 +14,7 @@
 [![Pytest](https://img.shields.io/badge/Pytest-13%2F13_Passing-2F7A5B?style=for-the-badge&logo=pytest&logoColor=white)](backend/tests/test_agentmesh.py)
 [![Zero API Keys](https://img.shields.io/badge/API_Keys-Zero_Required-D97706?style=for-the-badge)](scripts/start.sh)
 [![Demo Video](https://img.shields.io/badge/Demo_Video-2m_28s-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/liGKM23E9I0)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel_+_Render-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://dumroo-agent-mesh.vercel.app)
 
 <br />
 
@@ -32,6 +33,8 @@
 
 | Deliverable | Details | Status | Link |
 | :--- | :--- | :---: | :--- |
+| **🌐 Live App (Vercel)** | React 19 + 3D Orbs + Live Topology & WebSockets | 🟢 **Live** | **[https://dumroo-agent-mesh.vercel.app](https://dumroo-agent-mesh.vercel.app)** |
+| **⚙️ Live API (Render)** | FastAPI + Ed25519 + EigenTrust-lite + SHA-256 Ledger | 🟢 **Live** | **[https://dumroo-agentmesh.onrender.com/docs](https://dumroo-agentmesh.onrender.com/docs)** |
 | **🎥 Demo Video (2m 28s)** | Full 1080p30 walkthrough — Remotion + human voiceover + captions | 🟢 **Public** | **[https://youtu.be/liGKM23E9I0](https://youtu.be/liGKM23E9I0)** |
 | **📄 Proposal Deck (8 Slides)** | Canva Pro vector PDF (`466 KB`), non-tech + tech | 🟢 **Ready** | [`docs/AgentMesh_Proposal.pdf`](./docs/AgentMesh_Proposal.pdf) |
 | **💻 Public Repository** | Full-stack FastAPI + SQLite + React 19 + 3D WebGL | 🟢 **Public** | **[github.com/Aarush-bigO/Dumroo-AgentMesh](https://github.com/Aarush-bigO/Dumroo-AgentMesh)** |

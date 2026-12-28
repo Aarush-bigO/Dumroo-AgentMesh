@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { API_BASE } from "../../api";
 import { VolumetricParticles } from "./CinemaFX";
 
 const AUDIENCES = ["Product Teams", "Engineering Leads", "Security Auditors", "AI Builders"];
@@ -121,10 +122,10 @@ export const DunesFooter: React.FC<Props> = ({ onRunAllAttacks }) => {
               </div>
               <div>
                 <div className="footer-col-title">Endpoints</div>
-                <a className="footer-link" href="/.well-known/agent-card.json" target="_blank" rel="noreferrer">Agent Card JSON</a>
-                <a className="footer-link" href="/docs" target="_blank" rel="noreferrer">OpenAPI Docs</a>
-                <a className="footer-link" href="/api/audit/verify" target="_blank" rel="noreferrer">Verify Chain API</a>
-                <a className="footer-link" href="/api/health" target="_blank" rel="noreferrer">Health Check</a>
+                <a className="footer-link" href={`${API_BASE}/.well-known/agent-card.json`} target="_blank" rel="noreferrer">Agent Card JSON</a>
+                <a className="footer-link" href={`${API_BASE}/docs`} target="_blank" rel="noreferrer">OpenAPI Docs</a>
+                <a className="footer-link" href={`${API_BASE}/api/audit/verify`} target="_blank" rel="noreferrer">Verify Chain API</a>
+                <a className="footer-link" href={`${API_BASE}/api/health`} target="_blank" rel="noreferrer">Health Check</a>
               </div>
               <div>
                 <div className="footer-col-title">Hackathon</div>

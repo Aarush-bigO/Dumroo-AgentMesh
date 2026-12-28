@@ -21,7 +21,7 @@ export interface ManualReviewResponse {
   subject_agent_id: string;
 }
 
-const API_BASE = ((import.meta as { env?: Record<string, string> }).env?.VITE_API_BASE ?? "").replace(/\/$/, "");
+export const API_BASE = ((import.meta as { env?: Record<string, string> }).env?.VITE_API_BASE ?? "").replace(/\/$/, "");
 
 export function getWsUrl(): string {
   if (API_BASE) {
