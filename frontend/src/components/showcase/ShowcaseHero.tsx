@@ -35,12 +35,15 @@ export const ShowcaseHero: React.FC<Props> = ({ onRunDemo }) => {
     <>
       <section id="top" ref={heroRef} className="hero-wrap">
         <div className="hero-plate glass-rim">
-          <motion.img
-            src="/assets/hero-waves.jpg"
-            alt=""
-            className="hero-bg-img"
+          <motion.div
+            className="hero-curtain-stage"
             style={{ y: bgY, scale: bgScale }}
-          />
+            aria-hidden="true"
+          >
+            <img src="/assets/hero-waves.jpg" alt="" className="hero-bg-img hero-curtain-base" />
+            <img src="/assets/hero-waves.jpg" alt="" className="hero-bg-img hero-curtain-echo hero-curtain-tl" />
+            <img src="/assets/hero-waves.jpg" alt="" className="hero-bg-img hero-curtain-echo hero-curtain-br" />
+          </motion.div>
           <div className="volumetric-beam" aria-hidden="true" />
           <VolumetricParticles count={44} tint="champagne" opacity={0.6} />
           <div className="hero-vignette" />
