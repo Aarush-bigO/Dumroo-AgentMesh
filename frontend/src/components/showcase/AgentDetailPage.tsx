@@ -196,13 +196,13 @@ export const AgentDetailPage: React.FC<Props> = ({
     target: heroTrackRef,
     offset: ["start start", "end end"],
   });
-  const capsuleWidth = useTransform(heroScroll, [0, 0.88], ["42vw", "96vw"]);
-  const capsuleHeight = useTransform(heroScroll, [0, 0.88], ["34vh", "76vh"]);
-  const capsuleRadius = useTransform(heroScroll, [0, 0.88], [220, 24]);
-  const orbScale = useTransform(heroScroll, [0, 0.88], [0.95, 1.38]);
-  const orbX = useTransform(heroScroll, [0.15, 0.85], ["0%", "18%"]);
-  const calloutOpacity = useTransform(heroScroll, [0.3, 0.7], [0, 1]);
-  const calloutX = useTransform(heroScroll, [0.25, 0.65], [-26, 0]);
+  const capsuleWidth = useTransform(heroScroll, [0, 0.72], ["42vw", "96vw"]);
+  const capsuleHeight = useTransform(heroScroll, [0, 0.72], ["34vh", "76vh"]);
+  const capsuleRadius = useTransform(heroScroll, [0, 0.72], [220, 24]);
+  const orbScale = useTransform(heroScroll, [0, 0.72], [0.95, 1.38]);
+  const orbX = useTransform(heroScroll, [0.08, 0.58], ["0vw", "20vw"]);
+  const calloutOpacity = useTransform(heroScroll, [0.12, 0.45], [0, 1]);
+  const calloutX = useTransform(heroScroll, [0.12, 0.45], [-28, 0]);
   const titleOpacity = useTransform(heroScroll, [0, 0.45], [1, 0.15]);
   const titleY = useTransform(heroScroll, [0, 0.45], [0, -48]);
 
