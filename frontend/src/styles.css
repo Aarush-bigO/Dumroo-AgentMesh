@@ -1000,7 +1000,7 @@ th { position: sticky; top: 0; z-index: 5; background: #141312; color: var(--tex
   letter-spacing: 0.06em;
 }
 
-/* Orchestration Node Graph Showcase (Prompt-Powered Creation mirror) */
+/* Orchestration Node Graph Showcase */
 .orch-frame {
   position: relative;
   border-radius: 28px;
@@ -1196,7 +1196,7 @@ th { position: sticky; top: 0; z-index: 5; background: #141312; color: var(--tex
 }
 .orch-dock-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
 
-/* Dedicated Model/Agent Showcase Pages (/models/fable mirror!) */
+/* Dedicated Agent Showcase Pages */
 .model-hero-plate {
   position: relative;
   min-height: 82vh;
