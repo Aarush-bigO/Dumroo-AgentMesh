@@ -1,119 +1,75 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef } from "react";
 
 export type OrbVariant = "pearl" | "eclipse" | "iris" | "sage" | "crimson";
 
-interface Palette {
-  base: [number, number, number];
-  mid: [number, number, number];
-  hi: [number, number, number];
-  rim: string;
+interface OrbTheme {
+  core: string;
+  body: string;
+  highlight: string;
+  wispA: string;
+  wispB: string;
+  rimTop: string;
+  rimBot: string;
   glow: string;
-  shadow: string;
 }
 
-const PALETTES: Record<OrbVariant, Palette> = {
+const THEMES: Record<OrbVariant, OrbTheme> = {
+  // Fable 2 inspired warm rose-pearl / dark obsidian porcelain
   pearl: {
-    base: [26, 20, 18],
-    mid: [162, 142, 128],
-    hi: [255, 248, 236],
-    rim: "rgba(255, 232, 208, 0.55)",
-    glow: "rgba(248, 228, 206, 0.34)",
-    shadow: "rgba(18, 12, 10, 0.85)",
+    core: "#14100f",
+    body: "#6d5b54",
+    highlight: "#f7ece3",
+    wispA: "rgba(255, 244, 232, 0.34)",
+    wispB: "rgba(214, 178, 158, 0.28)",
+    rimTop: "rgba(255, 242, 230, 0.62)",
+    rimBot: "rgba(182, 134, 112, 0.28)",
+    glow: "rgba(244, 224, 206, 0.30)",
   },
+  // Warm antique bronze / dark amber obsidian
   eclipse: {
-    base: [16, 11, 10],
-    mid: [132, 92, 70],
-    hi: [248, 194, 152],
-    rim: "rgba(255, 214, 178, 0.52)",
-    glow: "rgba(232, 162, 122, 0.38)",
-    shadow: "rgba(14, 8, 6, 0.88)",
+    core: "#120a07",
+    body: "#744b35",
+    highlight: "#f7d4b2",
+    wispA: "rgba(255, 212, 168, 0.38)",
+    wispB: "rgba(196, 112, 62, 0.30)",
+    rimTop: "rgba(255, 222, 186, 0.58)",
+    rimBot: "rgba(194, 118, 72, 0.28)",
+    glow: "rgba(228, 156, 108, 0.34)",
   },
+  // Iridescent champagne-silver & deep slate teal
   iris: {
-    base: [16, 28, 32],
-    mid: [112, 152, 156],
-    hi: [242, 222, 182],
-    rim: "rgba(216, 242, 238, 0.48)",
-    glow: "rgba(182, 216, 214, 0.34)",
-    shadow: "rgba(8, 16, 18, 0.86)",
+    core: "#0c1416",
+    body: "#4c6c70",
+    highlight: "#eef3ec",
+    wispA: "rgba(232, 246, 242, 0.34)",
+    wispB: "rgba(218, 198, 158, 0.28)",
+    rimTop: "rgba(228, 246, 244, 0.56)",
+    rimBot: "rgba(188, 164, 128, 0.24)",
+    glow: "rgba(184, 218, 214, 0.30)",
   },
+  // Soft sage-jade pearl / forest obsidian
   sage: {
-    base: [14, 26, 21],
-    mid: [122, 168, 150],
-    hi: [244, 252, 246],
-    rim: "rgba(206, 238, 224, 0.5)",
-    glow: "rgba(188, 218, 204, 0.34)",
-    shadow: "rgba(8, 16, 12, 0.86)",
+    core: "#0b1410",
+    body: "#4b6f60",
+    highlight: "#f0f7f2",
+    wispA: "rgba(232, 248, 238, 0.34)",
+    wispB: "rgba(148, 196, 174, 0.26)",
+    rimTop: "rgba(220, 246, 232, 0.56)",
+    rimBot: "rgba(132, 178, 158, 0.26)",
+    glow: "rgba(176, 218, 198, 0.30)",
   },
+  // Deep dusty rosewood / ruby obsidian
   crimson: {
-    base: [20, 8, 11],
-    mid: [158, 60, 62],
-    hi: [252, 202, 186],
-    rim: "rgba(244, 154, 146, 0.5)",
-    glow: "rgba(201, 134, 118, 0.38)",
-    shadow: "rgba(16, 5, 8, 0.88)",
+    core: "#14080a",
+    body: "#7a3136",
+    highlight: "#f6cfc4",
+    wispA: "rgba(255, 206, 194, 0.34)",
+    wispB: "rgba(188, 86, 86, 0.30)",
+    rimTop: "rgba(252, 194, 184, 0.56)",
+    rimBot: "rgba(176, 88, 86, 0.28)",
+    glow: "rgba(201, 122, 114, 0.34)",
   },
 };
-
-/**
- * Tileable 4-octave procedural marbling texture (periodic in X so CSS
- * background-position scrolling produces seamless, infinite 3D sphere rotation
- * on the GPU at 60-120fps with zero per-frame JS pixel math!).
- */
-const TEX_CACHE = new Map<OrbVariant, string>();
-
-function getSeamlessTexture(variant: OrbVariant): string {
-  const hit = TEX_CACHE.get(variant);
-  if (hit) return hit;
-
-  const w = 256;
-  const h = 128;
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return "";
-
-  const img = ctx.createImageData(w, h);
-  const d = img.data;
-  const pal = PALETTES[variant];
-  const TAU = Math.PI * 2;
-
-  for (let py = 0; py < h; py++) {
-    const v = py / h;
-    const ny = (v - 0.5) * 2;
-    for (let px = 0; px < w; px++) {
-      const a = (px / w) * TAU; // Periodic angle -> seamless horizontal wrap!
-      // Smooth flowing silk/marble domain warp (no harsh checkerboard!)
-      const warpX = Math.sin(a * 2 + v * 3.1) * 0.45 + Math.cos(a * 3 - v * 2.4) * 0.25;
-      const warpY = Math.cos(a * 1 + v * 4.2) * 0.38 + Math.sin(a * 2 + v * 5.0) * 0.2;
-
-      const o1 = Math.sin(a * 1 + (v + warpY) * 3.8 + warpX);
-      const o2 = Math.cos(a * 2 - (v + warpX * 0.4) * 6.2) * 0.48;
-      const o3 = Math.sin(a * 3 + (v - warpY * 0.5) * 10.5) * 0.24;
-      const o4 = Math.cos(a * 5 + v * 15.0 + warpX * 2.0) * 0.11;
-
-      const n = Math.max(0, Math.min(1, (o1 + o2 + o3 + o4 + 1.83) / 3.66));
-      // Soft S-curve for rich satin obsidian veins + luminous highlights
-      const swirl = n * n * (3 - 2 * n);
-      const vein = Math.pow(Math.max(0, swirl - 0.52) / 0.48, 1.7);
-      const poleFade = 1 - Math.pow(Math.abs(ny), 2.8) * 0.22;
-
-      const r = (pal.base[0] * (1 - swirl) + pal.mid[0] * swirl + (pal.hi[0] - pal.mid[0]) * vein * 0.65) * poleFade;
-      const g = (pal.base[1] * (1 - swirl) + pal.mid[1] * swirl + (pal.hi[1] - pal.mid[1]) * vein * 0.65) * poleFade;
-      const b = (pal.base[2] * (1 - swirl) + pal.mid[2] * swirl + (pal.hi[2] - pal.mid[2]) * vein * 0.65) * poleFade;
-
-      const i = (py * w + px) * 4;
-      d[i] = Math.min(255, Math.max(0, Math.round(r)));
-      d[i + 1] = Math.min(255, Math.max(0, Math.round(g)));
-      d[i + 2] = Math.min(255, Math.max(0, Math.round(b)));
-      d[i + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  const url = canvas.toDataURL("image/png");
-  TEX_CACHE.set(variant, url);
-  return url;
-}
 
 interface Props {
   variant: OrbVariant;
@@ -124,6 +80,13 @@ interface Props {
   className?: string;
 }
 
+/**
+ * Pure GPU vector porcelain-glass 3D orb:
+ * - Zero canvas pixelation & zero diagonal noise stripes (8K sharp at every DPI)
+ * - Smooth silky light-wisp orbital rotation via GPU transform
+ * - Real cursor-tracking glossy specular shine + subtle 3D tilt
+ * - Zero lag (0 JS RAF loops!)
+ */
 export const Orb3D: React.FC<Props> = React.memo(
   ({
     variant,
@@ -133,28 +96,25 @@ export const Orb3D: React.FC<Props> = React.memo(
     shadow = false,
     className = "",
   }) => {
-    const [tex, setTex] = useState<string>("");
     const wrapRef = useRef<HTMLDivElement | null>(null);
     const shineRef = useRef<HTMLDivElement | null>(null);
-    const pal = PALETTES[variant];
-
-    useEffect(() => {
-      setTex(getSeamlessTexture(variant));
-    }, [variant]);
+    const t = THEMES[variant];
+    const spinSec = Math.max(9, Math.round(16 / Math.max(0.3, speed)));
+    const isLarge = size >= 64;
 
     const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
       if (!interactive || !wrapRef.current || !shineRef.current) return;
       const rect = e.currentTarget.getBoundingClientRect();
       const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-      const rx = (py - 0.5) * -18;
-      const ry = (px - 0.5) * 18;
+      const rx = (py - 0.5) * -16;
+      const ry = (px - 0.5) * 16;
       const sx = (px * 100).toFixed(1);
       const sy = (py * 100).toFixed(1);
 
       wrapRef.current.style.transform = `perspective(420px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) scale(1.045)`;
       shineRef.current.style.opacity = "1";
-      shineRef.current.style.background = `radial-gradient(circle at ${sx}% ${sy}%, rgba(255,252,244,0.68) 0%, ${pal.rim} 18%, rgba(255,255,255,0.06) 44%, transparent 66%)`;
+      shineRef.current.style.background = `radial-gradient(circle at ${sx}% ${sy}%, rgba(255,252,246,0.72) 0%, ${t.wispA} 20%, rgba(255,255,255,0.04) 48%, transparent 70%)`;
     };
 
     const handleLeave = () => {
@@ -162,8 +122,6 @@ export const Orb3D: React.FC<Props> = React.memo(
       wrapRef.current.style.transform = "perspective(420px) rotateX(0deg) rotateY(0deg) scale(1)";
       shineRef.current.style.opacity = "0";
     };
-
-    const spinSeconds = Math.max(8, Math.round(18 / Math.max(0.3, speed)));
 
     return (
       <div
@@ -181,46 +139,77 @@ export const Orb3D: React.FC<Props> = React.memo(
         onMouseMove={handleMove}
         onMouseLeave={handleLeave}
       >
-        {/* Full-bleed spherical shell — ZERO dark gap ring! */}
+        {/* Full-bleed porcelain sphere — sharp 8K vector gradients at every zoom */}
         <div
-          className="orb3d-sphere"
+          className="orb3d-porcelain"
           style={{
             width: size,
             height: size,
             borderRadius: "50%",
             position: "relative",
             overflow: "hidden",
-            boxShadow:
-              size >= 60
-                ? `0 0 ${Math.round(size * 0.24)}px ${pal.glow}, 0 12px 28px rgba(0,0,0,0.48)`
-                : `0 0 ${Math.round(size * 0.22)}px ${pal.glow}`,
+            background: `
+              radial-gradient(68% 66% at 68% 30%, ${t.highlight} 0%, ${t.body} 46%, ${t.core} 86%),
+              radial-gradient(100% 100% at 24% 82%, ${t.core} 0%, transparent 65%),
+              ${t.core}
+            `,
+            boxShadow: isLarge
+              ? `0 0 ${Math.round(size * 0.26)}px ${t.glow}, 0 18px 40px rgba(0,0,0,0.56)`
+              : `0 0 ${Math.round(size * 0.28)}px ${t.glow}, 0 4px 12px rgba(0,0,0,0.42)`,
           }}
         >
-          {/* Seamless GPU-composited rotating surface strip (exact 1-period translate3d loop) */}
+          {/* Rotating silky internal silk-smoke wisps (GPU transform: rotate — zero stripes!) */}
           <div
-            className="orb3d-tex"
-            style={{
-              backgroundImage: tex ? `url(${tex})` : undefined,
-              animationDuration: `${spinSeconds}s`,
-            }}
-          />
+            className="orb3d-silk-rot"
+            style={{ animationDuration: `${spinSec}s` }}
+          >
+            <span
+              className="orb3d-wisp"
+              style={{
+                background: `radial-gradient(58% 42% at 64% 34%, ${t.wispA} 0%, transparent 72%)`,
+              }}
+            />
+            <span
+              className="orb3d-wisp orb3d-wisp-b"
+              style={{
+                background: `radial-gradient(52% 38% at 34% 66%, ${t.wispB} 0%, transparent 70%)`,
+              }}
+            />
+          </div>
 
-          {/* Fixed studio 3D lighting: key light + deep crescent AO + grazing Fresnel rim */}
+          {/* Smooth dark crescent shading on left-bottom + soft key sheen on upper-right */}
           <div
             className="orb3d-lighting"
             style={{
               background: `
-                radial-gradient(circle at 30% 24%, rgba(255,250,242,0.52) 0%, rgba(255,246,232,0.14) 22%, transparent 48%),
-                radial-gradient(circle at 68% 72%, ${pal.shadow} 0%, rgba(0,0,0,0.42) 38%, transparent 66%)
+                radial-gradient(75% 75% at 72% 24%, rgba(255,250,245,0.42) 0%, rgba(255,244,234,0.08) 32%, transparent 58%),
+                radial-gradient(90% 90% at 18% 82%, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.34) 44%, transparent 72%)
               `,
               boxShadow: `
-                inset -${Math.round(size * 0.14)}px -${Math.round(size * 0.16)}px ${Math.round(size * 0.26)}px rgba(0,0,0,0.72),
-                inset ${Math.round(size * 0.06)}px ${Math.round(size * 0.06)}px ${Math.round(size * 0.14)}px ${pal.rim}
+                inset ${Math.round(size * 0.08)}px -${Math.round(size * 0.1)}px ${Math.round(size * 0.22)}px rgba(0,0,0,0.68),
+                inset -${Math.round(size * 0.04)}px ${Math.round(size * 0.04)}px ${Math.round(size * 0.1)}px ${t.rimTop},
+                inset 0 0 ${Math.round(size * 0.06)}px ${t.rimBot}
               `,
             }}
           />
 
-          {/* Cursor-tracking specular glass spotlight (lights up right under mouse!) */}
+          {/* Crisp curved glass specular highlight */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              top: "13%",
+              right: "18%",
+              width: "30%",
+              height: "18%",
+              borderRadius: "50%",
+              background: "radial-gradient(ellipse at center, rgba(255,253,248,0.62) 0%, rgba(255,250,240,0.12) 55%, transparent 78%)",
+              transform: "rotate(26deg)",
+              pointerEvents: "none",
+            }}
+          />
+
+          {/* Cursor-tracking specular glass shine */}
           {interactive && (
             <div ref={shineRef} className="orb3d-cursor-shine" />
           )}

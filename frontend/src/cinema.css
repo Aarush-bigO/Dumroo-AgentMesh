@@ -133,17 +133,25 @@
     radial-gradient(62% 58% at 18% 12%, rgba(255, 232, 192, 0.15) 0%, rgba(196, 218, 206, 0.06) 44%, transparent 72%);
 }
 
-/* Seamless GPU-composited rotating 3D orb strip (exact 1-period translate3d!) */
-.orb3d-tex {
+/* Pure GPU porcelain 3D orb silk rotation + cursor-tracking shine (zero stripes, zero lag!) */
+.orb3d-silk-rot {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 200%;
-  background-repeat: repeat-x;
-  background-size: 50% 100%;
-  animation: orbSpinX 18s linear infinite;
+  inset: -12%;
+  border-radius: 50%;
+  animation: orbSilkSpin 16s linear infinite;
   will-change: transform;
+  pointer-events: none;
+}
+.orb3d-wisp {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  filter: blur(8px);
+  opacity: 0.9;
+}
+.orb3d-wisp-b {
+  transform: rotate(38deg) scale(1.06);
+  opacity: 0.72;
 }
 .orb3d-lighting {
   position: absolute;
@@ -160,9 +168,9 @@
   pointer-events: none;
   transition: opacity 0.22s ease;
 }
-@keyframes orbSpinX {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
+@keyframes orbSilkSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 /* Subtle GPU ambient float on large hero orbs (zero JS RAF loop!) */
