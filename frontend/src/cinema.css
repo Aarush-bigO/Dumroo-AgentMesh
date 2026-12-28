@@ -332,3 +332,125 @@
 /* Quiet status bar inside Matrix table */
 .quiet-bar-good { background: linear-gradient(90deg, #b8c7be, #f3ebbf) !important; }
 .quiet-bar-bad { background: linear-gradient(90deg, #7d4c43, #c98676) !important; }
+
+/* ======================================================================
+   Full-Screen Scroll-Expanding Stadium Capsule (Agent Detail Pages)
+   ====================================================================== */
+.agent-hero-expand-track {
+  position: relative;
+  min-height: 185vh;
+  padding: 12px 16px 0;
+}
+
+.agent-hero-sticky-stage {
+  position: sticky;
+  top: 72px;
+  min-height: calc(100vh - 84px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.model-hero-backdrop {
+  position: relative;
+  width: 100%;
+  min-height: 62vh;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 86px 24px 120px;
+}
+
+.model-hero-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.capsule-expand-anchor {
+  position: relative;
+  z-index: 10;
+  margin-top: -155px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.model-capsule-expand {
+  position: relative;
+  min-width: 320px;
+  max-width: 1380px;
+  background-color: #050505;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px clamp(24px, 5vw, 72px);
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -24px 60px rgba(0, 0, 0, 0.85),
+    0 32px 84px rgba(0, 0, 0, 0.78),
+    0 0 90px rgba(232, 178, 128, 0.12);
+}
+
+.capsule-callout-left {
+  position: absolute;
+  left: clamp(28px, 5vw, 72px);
+  max-width: 420px;
+  text-align: left;
+  z-index: 3;
+}
+
+/* Sticky Scroll-Driven Science of Trust */
+.science-scroll-track {
+  position: relative;
+  min-height: 210vh;
+  padding-top: 64px;
+}
+
+.science-sticky-stage {
+  position: sticky;
+  top: 78px;
+}
+
+.science-tab-xl {
+  padding: 22px 26px !important;
+  border-radius: 22px !important;
+  color: rgba(255, 255, 255, 0.34);
+}
+.science-tab-xl.active {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  color: #ffffff !important;
+}
+
+@media (max-width: 900px) {
+  .agent-hero-expand-track,
+  .science-scroll-track {
+    min-height: auto;
+  }
+  .agent-hero-sticky-stage,
+  .science-sticky-stage {
+    position: relative;
+    top: 0;
+  }
+  .model-capsule-expand {
+    width: 94vw !important;
+    height: auto !important;
+    border-radius: 24px !important;
+    flex-direction: column;
+  }
+  .capsule-callout-left {
+    opacity: 1 !important;
+    transform: none !important;
+    text-align: center;
+  }
+}

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Pause, Play, ShieldOff, Zap } from "lucide-react";
 import type { AgentProfile } from "../../types";
 import { VolumetricParticles } from "./CinemaFX";
@@ -189,72 +189,126 @@ export const AgentDetailPage: React.FC<Props> = ({
   const spec = SPECS[agentId] ?? SPECS["sentinel-sec"];
   const [sciIdx, setSciIdx] = useState(0);
   const activeSci = spec.scienceTabs[sciIdx];
-  const heroRef = useRef<HTMLElement | null>(null);
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const capsuleScale = useTransform(scrollYProgress, [0, 0.9], [1, 1.24]);
-  const capsuleRadius = useTransform(scrollYProgress, [0, 0.9], [999, 28]);
-  const orbY = useTransform(scrollYProgress, [0, 1], [0, -28]);
+
+  // 1. Full-viewport scroll-expanding stadium capsule (38vw x 34vh pill -> 96vw x 76vh cinema viewport)
+  const heroTrackRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroTrackRef,
+    offset: ["start start", "end end"],
+  });
+  const capsuleWidth = useTransform(heroScroll, [0, 0.88], ["42vw", "96vw"]);
+  const capsuleHeight = useTransform(heroScroll, [0, 0.88], ["34vh", "76vh"]);
+  const capsuleRadius = useTransform(heroScroll, [0, 0.88], [220, 24]);
+  const orbScale = useTransform(heroScroll, [0, 0.88], [0.95, 1.38]);
+  const orbX = useTransform(heroScroll, [0.15, 0.85], ["0%", "18%"]);
+  const calloutOpacity = useTransform(heroScroll, [0.3, 0.7], [0, 1]);
+  const calloutX = useTransform(heroScroll, [0.25, 0.65], [-26, 0]);
+  const titleOpacity = useTransform(heroScroll, [0, 0.45], [1, 0.15]);
+  const titleY = useTransform(heroScroll, [0, 0.45], [0, -48]);
+
+  // 2. Sticky scroll-scrubbed "THE SCIENCE OF TRUST" (01 -> 02 -> 03)
+  const sciTrackRef = useRef<HTMLDivElement | null>(null);
+  const { scrollYProgress: sciScroll } = useScroll({
+    target: sciTrackRef,
+    offset: ["start start", "end end"],
+  });
+  useMotionValueEvent(sciScroll, "change", (v) => {
+    if (v <= 0.02 || v >= 0.99) return;
+    const next = Math.min(2, Math.floor(v * 3));
+    setSciIdx(next);
+  });
+
+  const [outTop, outBottom] = spec.outputLabel.includes(" ")
+    ? [spec.outputLabel.split(" ").slice(0, -1).join(" "), spec.outputLabel.split(" ").slice(-1)[0]]
+    : [spec.outputLabel, "OUTPUT"];
 
   return (
     <div style={{ paddingTop: 10 }}>
-      {/* 1. Dedicated Model Hero Plate (exact Fable 2 / Falcon scroll-expand capsule!) */}
-      <section ref={heroRef} className="hero-wrap">
-        <div
-          className="model-hero-plate glass-rim"
-          style={{ background: spec.beamCss }}
-        >
-          <div
-            className={`volumetric-beam ${spec.id === "forge-patch" ? "volumetric-beam-left" : ""}`}
-            aria-hidden="true"
-          />
-          <VolumetricParticles
-            count={40}
-            tint={
-              spec.orb === "crimson"
-                ? "crimson"
-                : spec.orb === "sage" || spec.orb === "iris"
-                ? "sage"
-                : spec.orb === "eclipse"
-                ? "bronze"
-                : "champagne"
-            }
-            opacity={0.56}
-          />
-          <button type="button" className="model-back-btn btn-frosted" onClick={onBack}>
-            <ArrowLeft size={14} /> All Agents
-          </button>
+      {/* 1. Dedicated Model Hero + Full-Screen Scroll-Expanding Stadium Capsule */}
+      <section ref={heroTrackRef} className="agent-hero-expand-track">
+        <div className="agent-hero-sticky-stage">
+          {/* Diagonal volumetric beam hero plate behind header */}
+          <div className="model-hero-backdrop glass-rim" style={{ background: spec.beamCss }}>
+            <div
+              className={`volumetric-beam ${spec.id === "forge-patch" ? "volumetric-beam-left" : ""}`}
+              aria-hidden="true"
+            />
+            <VolumetricParticles
+              count={38}
+              tint={
+                spec.orb === "crimson"
+                  ? "crimson"
+                  : spec.orb === "sage" || spec.orb === "iris"
+                    ? "sage"
+                    : spec.orb === "eclipse"
+                      ? "bronze"
+                      : "champagne"
+              }
+              opacity={0.56}
+            />
+            <button type="button" className="model-back-btn btn-frosted" onClick={onBack}>
+              <ArrowLeft size={14} /> All Agents
+            </button>
 
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%" }}
-          >
-            <motion.div style={{ y: orbY }} className="model-title-lockup">
-              <Orb3D variant={spec.orb} size={118} speed={0.85} />
-              <h1 className="model-huge-wordmark">
-                {spec.name}
-                <span className="model-numeral">{spec.numeral}</span>
-              </h1>
+            <motion.div
+              className="model-hero-header"
+              style={{ opacity: titleOpacity, y: titleY }}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="model-title-lockup">
+                <Orb3D variant={spec.orb} size={114} speed={0.85} />
+                <h1 className="model-huge-wordmark">
+                  {spec.name}
+                  <span className="model-numeral">{spec.numeral}</span>
+                </h1>
+              </div>
+              <p className="model-hero-sub">{spec.subtitle}</p>
             </motion.div>
+          </div>
 
-            <p className="model-hero-sub">{spec.subtitle}</p>
-
-            {/* Centered Pitch-Black Stadium Capsule + Concentric Wireframe Rings + Planar Floor Reflection */}
-            <div className="planar-reflect-wrap">
+          {/* Protruding Scroll-Expanding Stadium Capsule -> Full-Screen Cinema Viewport */}
+          <div className="capsule-expand-anchor">
+            <motion.div
+              className="model-capsule-expand dot-matrix glass-rim"
+              style={{
+                width: capsuleWidth,
+                height: capsuleHeight,
+                borderRadius: capsuleRadius,
+              }}
+            >
+              {/* Left live architectural callouts fade in as capsule expands */}
               <motion.div
-                className="model-capsule dot-matrix glass-rim"
-                style={{ scale: capsuleScale, borderRadius: capsuleRadius }}
+                className="capsule-callout-left"
+                style={{ opacity: calloutOpacity, x: calloutX }}
               >
-                <div className="capsule-orbit">
-                  <div className="capsule-ring" style={{ width: 178, height: 178 }} />
-                  <div className="capsule-ring capsule-ring-2" style={{ width: 204, height: 204 }} />
-                  <Orb3D variant={spec.orb} size={136} speed={1.15} shadow />
-                </div>
+                <span className="mono" style={{ fontSize: 10.5, letterSpacing: "0.12em", color: "#e8c6b8" }}>
+                  LIVE VERIFIED TELEMETRY
+                </span>
+                <h3 style={{ margin: "10px 0 8px", fontFamily: "var(--font-display)", fontSize: "clamp(1.4rem, 2.4vw, 2.1rem)", fontWeight: 500, color: "#fff", lineHeight: 1.12 }}>
+                  {spec.pillWordA} {spec.pillWordB}
+                </h3>
+                <p style={{ margin: 0, fontSize: 13.5, color: "rgba(245,243,238,0.68)", lineHeight: 1.6, maxWidth: 380 }}>
+                  {spec.aboutLeft}
+                </p>
+                {agent && (
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 18 }}>
+                    <span className="pill pill-emerald">REP {agent.reputation_score.toFixed(2)}</span>
+                    <span className="pill">EIGENTRUST {agent.eigentrust_score.toFixed(4)}</span>
+                    <span className="pill">{agent.status}</span>
+                  </div>
+                )}
               </motion.div>
-              <div className="planar-reflect" aria-hidden="true" />
-            </div>
-          </motion.div>
+
+              {/* Centered at 0% scroll -> glides right & scales up as capsule expands to full viewport */}
+              <motion.div className="capsule-orbit" style={{ scale: orbScale, x: orbX }}>
+                <div className="capsule-ring" style={{ width: 196, height: 196 }} />
+                <div className="capsule-ring capsule-ring-2" style={{ width: 228, height: 228 }} />
+                <Orb3D variant={spec.orb} size={146} speed={1.1} shadow />
+              </motion.div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
@@ -269,27 +323,42 @@ export const AgentDetailPage: React.FC<Props> = ({
         </div>
       </section>
 
-      {/* 3. Architecture Diagram Card (Fable ALPHA + COLOR -> RGBA OUTPUT mirror) */}
+      {/* 3. Architecture Diagram Card (2-into-1 silver + champagne Bezier S-curves -> stacked output) */}
       <section className="band">
         <div className="arch-card dot-matrix glass-rim">
           <div className="arch-col">
             <div className="arch-box">
-              <span className="mono dim" style={{ fontSize: 10 }}>{spec.inputA} •</span>
-              <div style={{ marginTop: 10 }}><Orb3D variant={spec.orb} size={62} speed={0.6} interactive={false} /></div>
+              <span className="mono dim" style={{ fontSize: 10.5, letterSpacing: "0.08em" }}>{spec.inputA} •</span>
+              <div style={{ marginTop: 10 }}><Orb3D variant={spec.orb} size={64} speed={0.6} interactive={false} /></div>
             </div>
             <div className="arch-box">
-              <span className="mono dim" style={{ fontSize: 10 }}>{spec.inputB} •</span>
-              <div style={{ marginTop: 10 }}><Orb3D variant="pearl" size={62} speed={0.5} interactive={false} /></div>
+              <span className="mono dim" style={{ fontSize: 10.5, letterSpacing: "0.08em" }}>{spec.inputB} •</span>
+              <div style={{ marginTop: 10 }}><Orb3D variant="pearl" size={64} speed={0.5} interactive={false} /></div>
             </div>
           </div>
           <svg className="arch-wires" viewBox="0 0 260 220" preserveAspectRatio="none">
-            <path d="M 0 55 C 120 55, 130 110, 260 110" fill="none" stroke="rgba(216,179,124,0.55)" strokeWidth="1.5" />
-            <path d="M 0 165 C 120 165, 130 110, 260 110" fill="none" stroke="rgba(188,212,203,0.48)" strokeWidth="1.5" />
+            <defs>
+              <linearGradient id="archSilver" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="rgba(255,255,255,0.52)" />
+                <stop offset="100%" stopColor="rgba(255,255,255,0.14)" />
+              </linearGradient>
+              <linearGradient id="archChampagne" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="rgba(225,190,155,0.72)" />
+                <stop offset="100%" stopColor="rgba(255,255,255,0.14)" />
+              </linearGradient>
+            </defs>
+            <path d="M 0 55 C 120 55, 130 110, 260 110" fill="none" stroke="url(#archSilver)" strokeWidth="1.3" />
+            <path d="M 0 165 C 120 165, 130 110, 260 110" fill="none" stroke="url(#archChampagne)" strokeWidth="1.3" />
           </svg>
           <div className="arch-out">
-            <Orb3D variant={spec.orb} size={170} speed={1.05} />
-            <div className="mono" style={{ fontSize: 11, letterSpacing: "0.1em", color: "#f3ebbf", marginTop: 12 }}>
-              • {spec.outputLabel}
+            <Orb3D variant={spec.orb} size={178} speed={1.05} />
+            <div style={{ marginTop: 14, textAlign: "center", lineHeight: 1.02 }}>
+              <div style={{ fontFamily: "var(--font-display)", fontSize: 28, fontWeight: 500, color: "#f5f5f5", letterSpacing: "-0.02em" }}>
+                {outTop}
+              </div>
+              <div style={{ fontFamily: "var(--font-display)", fontSize: 26, fontWeight: 500, color: "rgba(245,245,245,0.42)", letterSpacing: "-0.02em" }}>
+                {outBottom}
+              </div>
             </div>
           </div>
         </div>
@@ -307,47 +376,71 @@ export const AgentDetailPage: React.FC<Props> = ({
         </div>
       </section>
 
-      {/* 5. THE SCIENCE OF TRUST — 3-Tab Volumetric Interactive Card */}
-      <section className="band">
-        <div className="science-card glass-rim" style={{ background: spec.beamCss }}>
-          <div className="science-scrim" />
-          <div className="science-grid">
-            <div>
-              <div className="mono" style={{ fontSize: 11, letterSpacing: "0.14em", color: "rgba(245,243,238,0.68)", marginBottom: 22 }}>
-                THE SCIENCE OF TRUST
-              </div>
-              <div className="stack" style={{ gap: 10 }}>
-                {spec.scienceTabs.map((t, i) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    className={`science-tab ${i === sciIdx ? "active" : ""}`}
-                    onClick={() => setSciIdx(i)}
-                  >
-                    <div style={{ fontFamily: "var(--font-display)", fontSize: 16, fontWeight: 500 }}>
-                      {t.title.replace(/^\d+\s+/, "")}
-                      <span className="sup-num">{t.id}</span>
-                    </div>
-                    {i === sciIdx && (
-                      <div style={{ fontSize: 13, color: "rgba(245,243,238,0.72)", marginTop: 6, lineHeight: 1.5 }}>{t.body}</div>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
+      {/* 5. THE SCIENCE OF TRUST — Sticky Scroll-Driven 01 -> 02 -> 03 Volumetric Card */}
+      <section ref={sciTrackRef} className="science-scroll-track">
+        <div className="science-sticky-stage">
+          <div className="band" style={{ paddingTop: 0 }}>
+            <div className="science-card glass-rim" style={{ background: spec.beamCss }}>
+              <div className="science-scrim" />
+              <div className="science-grid">
+                <div>
+                  <div className="mono" style={{ fontSize: 11.5, letterSpacing: "0.14em", color: "rgba(245,243,238,0.68)", marginBottom: 24 }}>
+                    THE SCIENCE OF TRUST
+                  </div>
+                  <div className="stack" style={{ gap: 10 }}>
+                    {spec.scienceTabs.map((t, i) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        className={`science-tab science-tab-xl ${i === sciIdx ? "active" : ""}`}
+                        onClick={() => setSciIdx(i)}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 16 }}>
+                          <span style={{ fontFamily: "var(--font-display)", fontSize: "clamp(1.2rem, 1.9vw, 1.6rem)", fontWeight: 500 }}>
+                            {t.title.replace(/^\d+\s+/, "")}
+                          </span>
+                          <span className="mono" style={{ fontSize: 13, opacity: i === sciIdx ? 0.95 : 0.35 }}>{t.id}</span>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-            <div className="science-diagram glass-rim">
-              <div className="mono dim" style={{ fontSize: 10, letterSpacing: "0.1em" }}>LIVE MECHANISM · STEP {activeSci.id}</div>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 22, margin: "28px 0" }}>
-                <div className="sci-node mono">{activeSci.diagramLeft}</div>
-                <div className="sci-line" />
-                <Orb3D variant={spec.orb} size={92} speed={1.1} />
-                <div className="sci-line" />
-                <div className="sci-node sci-node-hi mono">{activeSci.diagramRight}</div>
+                <div className="stack" style={{ gap: 18 }}>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeSci.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.25 }}
+                      className="science-diagram glass-rim"
+                    >
+                      <div className="mono dim" style={{ fontSize: 10, letterSpacing: "0.1em" }}>LIVE MECHANISM · STEP {activeSci.id}</div>
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 22, margin: "28px 0" }}>
+                        <div className="sci-node mono">{activeSci.diagramLeft}</div>
+                        <div className="sci-line" />
+                        <Orb3D variant={spec.orb} size={96} speed={1.1} />
+                        <div className="sci-line" />
+                        <div className="sci-node sci-node-hi mono">{activeSci.diagramRight}</div>
+                      </div>
+                      <button type="button" className="btn-white" onClick={() => onPrimaryAction(spec.id)}>
+                        {spec.ctaLabel} <ArrowUpRight size={14} />
+                      </button>
+                    </motion.div>
+                  </AnimatePresence>
+
+                  {/* Bottom left-aligned caption directly beneath the glass diagram */}
+                  <div style={{ textAlign: "left", padding: "0 4px" }}>
+                    <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 500, color: "#fff" }}>
+                      {activeSci.title.replace(/^\d+\s+/, "")}
+                    </h3>
+                    <p style={{ margin: "8px 0 0", fontSize: 14.5, color: "rgba(245,243,238,0.68)", lineHeight: 1.6 }}>
+                      {activeSci.body}
+                    </p>
+                  </div>
+                </div>
               </div>
-              <button type="button" className="btn-white" onClick={() => onPrimaryAction(spec.id)}>
-                {spec.ctaLabel} <ArrowUpRight size={14} />
-              </button>
             </div>
           </div>
         </div>
