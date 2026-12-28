@@ -43,7 +43,7 @@ export const OrchestrationCanvas: React.FC<Props> = ({ onOpenConsole, onRunTask 
       </div>
 
       <div className="orch-frame dot-matrix glass-rim">
-        {/* Floating Left Glass Tool Rail (Flam Prompt-Powered Creation signature!) */}
+        {/* Floating Left Glass Tool Rail */}
         <div className="orch-rail glass-rim" aria-hidden="true">
           <button type="button" className="orch-rail-btn active" title="Task Prompt"><Type size={15} /></button>
           <button type="button" className="orch-rail-btn" title="AST Scan"><FileCode2 size={15} /></button>
@@ -126,7 +126,7 @@ export const OrchestrationCanvas: React.FC<Props> = ({ onOpenConsole, onRunTask 
             </div>
           </div>
 
-          {/* Right: Breakout Hero Verified Node (Flam Node mirror!) */}
+          {/* Right: Breakout Hero Verified Node */}
           <div className="orch-hero-node glass-rim">
             <div className="orch-breakout-orb">
               <Orb3D variant={activeSwatch.orb} size={172} speed={1.05} />

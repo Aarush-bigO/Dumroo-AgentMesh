@@ -13,7 +13,7 @@ chmod +x scripts/start.sh
 
 Open **http://127.0.0.1:8000**:
 - **Flagship Showcase (`#/home` & `#/agents/<id>`):** Editorial dark-luxury overview of the 5 core pillars, interactive **3D PBR Agent Orbs** with dedicated subpages, and the **Live Attack Accordion** (`Run All 3 Attacks` with probe-by-probe evidence, Naive vs EigenTrust-lite comparison, slashing deltas, and honest limitations).
-- **Developer Console (`#/console`):** Interactive **`2D Flow` (`@xyflow/react`)** + lazy-loaded **`3D WebGL` (`reagraph`)** topology switcher with `Replay Handoff`, **6-card Telemetry Strip**, signed A2A Agent Card inspector with **`+ Add Agent`**, **Semantic Partner Discovery** (Likeminds-style), editable 3-agent Python AST security lab (CWE presets, public GitHub `.py` scanner, unified `Security Diff`, `Trace Waterfall`, `Receipts & Tokens`), **Live Fake-Review Guard Tester**, global **Kill All** switch, and **SHA-256 1-Byte Tamper Detection**.
+- **Developer Console (`#/console`):** Interactive **`2D Flow` (`@xyflow/react`)** + lazy-loaded **`3D WebGL` (`reagraph`)** topology switcher with `Replay Handoff`, **6-card Telemetry Strip**, signed A2A Agent Card inspector with **`+ Add Agent`**, **Semantic Partner Discovery**, editable 3-agent Python AST security lab (CWE presets, public GitHub `.py` scanner, unified `Security Diff`, `Trace Waterfall`, `Receipts & Tokens`), **Live Fake-Review Guard Tester**, global **Kill All** switch, and **SHA-256 1-Byte Tamper Detection**.
 
 ### Manual Backend + Frontend Dev Mode
 ```bash
@@ -52,7 +52,7 @@ cd frontend && npm install && npm run dev
 - `GET /api/agents` & `GET /api/agents/{id}/card` — Self-signed Ed25519 agent profiles
 - `POST /api/agents/register` — Register a custom Ed25519 agent live
 - `GET /api/discover?capability=code_remediation&min_trust=0.25` — Exact autonomous discovery with explanations
-- `GET /api/discover/semantic?q=detect+SQL+injection` — Likeminds-style natural-language semantic discovery
+- `GET /api/discover/semantic?q=detect+SQL+injection` — Natural-language cosine semantic discovery
 - `POST /api/reviews/submit` — Live receipt-gated review endpoint (blocks self & unverified reviews)
 - `POST /api/tasks/run` — Run 3-agent collaborative security audit & patch
 - `POST /api/tasks/scan-url` — Read-only public GitHub `.py` audit (SSRF-safe allowlist, zero auth)

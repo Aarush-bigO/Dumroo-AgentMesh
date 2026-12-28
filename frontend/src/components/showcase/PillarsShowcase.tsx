@@ -12,7 +12,7 @@ const PILLARS = [
     id: "identity",
     tab: "Identity & Discovery",
     headline: "Prove who every agent is before a single handoff",
-    copy: "Every agent carries a self-signed Ed25519 did:key card with owner, capabilities, and strict permission scopes. The Coordinator discovers partners autonomously using exact capability matching and Likeminds-style semantic search.",
+    copy: "Every agent carries a self-signed Ed25519 did:key card with owner, capabilities, and strict permission scopes. The Coordinator discovers partners autonomously using exact capability matching and natural-language semantic search.",
     m1Val: "< 1ms",
     m1Lbl: "Ed25519 verify time",
     m2Val: "2 engines",

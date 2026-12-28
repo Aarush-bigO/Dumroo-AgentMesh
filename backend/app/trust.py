@@ -1,6 +1,6 @@
 """Sybil-resistant EigenTrust-lite reputation engine + receipt-gated reviews.
 
-Why it is hard to cheat (inspired by Kamvar et al. EigenTrust & PygenTrust,
+Why it is hard to cheat (based on Kamvar et al. 2003 EigenTrust power iteration,
 implemented from scratch in readable pure Python):
 1. Self-reviews are strictly disallowed (matrix diagonal = 0).
 2. Reviews MUST cite a valid, verifier-signed CompletionReceipt linking the

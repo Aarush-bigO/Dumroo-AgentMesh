@@ -18,7 +18,7 @@ export const SemanticDiscoveryCard: React.FC<Props> = ({
 }) => (
   <div className="card">
     <div className="card-header">
-      <div className="card-title">Semantic Partner Discovery (Likeminds-Style)</div>
+      <div className="card-title">Semantic Partner Discovery</div>
     </div>
     <div className="card-body stack" style={{ gap: 8 }}>
       <div style={{ display: "flex", gap: 6 }}>

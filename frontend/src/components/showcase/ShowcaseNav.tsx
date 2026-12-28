@@ -23,7 +23,7 @@ interface Props {
   currentRoute: string;
 }
 
-export const FlamNav: React.FC<Props> = ({ totalEntries, defendedCount, onNavigate, currentRoute }) => {
+export const ShowcaseNav: React.FC<Props> = ({ totalEntries, defendedCount, onNavigate, currentRoute }) => {
   const [scrolled, setScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState<"agents" | "defenses" | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
@@ -96,12 +96,12 @@ export const FlamNav: React.FC<Props> = ({ totalEntries, defendedCount, onNaviga
             </button>
 
             {openMenu === "agents" && (
-              <div className="flam-dropdown glass-rim">
+              <div className="mesh-dropdown glass-rim">
                 {AGENT_PAGES.map((a, i) => (
                   <button
                     key={a.id}
                     type="button"
-                    className={`flam-dd-row ${i < AGENT_PAGES.length - 1 ? "has-divider" : ""}`}
+                    className={`mesh-dd-row ${i < AGENT_PAGES.length - 1 ? "has-divider" : ""}`}
                     onClick={() => go(`#/agents/${a.id}`)}
                   >
                     <Orb3D variant={a.orb} size={22} speed={0.7} interactive={false} />
@@ -133,17 +133,17 @@ export const FlamNav: React.FC<Props> = ({ totalEntries, defendedCount, onNaviga
             </button>
 
             {openMenu === "defenses" && (
-              <div className="flam-dropdown glass-rim" style={{ minWidth: 210 }}>
-                <button type="button" className="flam-dd-row has-divider" onClick={() => go("#/home#attacks")}>
+              <div className="mesh-dropdown glass-rim" style={{ minWidth: 210 }}>
+                <button type="button" className="mesh-dd-row has-divider" onClick={() => go("#/home#attacks")}>
                   Impersonation Shield
                 </button>
-                <button type="button" className="flam-dd-row has-divider" onClick={() => go("#/home#attacks")}>
+                <button type="button" className="mesh-dd-row has-divider" onClick={() => go("#/home#attacks")}>
                   Sybil Trust Filter
                 </button>
-                <button type="button" className="flam-dd-row has-divider" onClick={() => go("#/home#attacks")}>
+                <button type="button" className="mesh-dd-row has-divider" onClick={() => go("#/home#attacks")}>
                   Independent QA
                 </button>
-                <button type="button" className="flam-dd-row" onClick={() => go("#/console")}>
+                <button type="button" className="mesh-dd-row" onClick={() => go("#/console")}>
                   Audit Console
                 </button>
               </div>

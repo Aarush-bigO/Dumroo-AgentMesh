@@ -86,7 +86,7 @@ export const AttacksAccordion: React.FC<Props> = ({ attacks, onRunAttack, onRunA
                 {item.desc}
               </p>
 
-              {/* Editorial visual preview thumbnail (exact Flam Omni-Channel Accordion style!) */}
+              {/* Editorial visual preview thumbnail */}
               <div className={`acc-art-wrap ${isOpen ? "acc-art-active" : ""}`}>
                 <img src={item.art} alt={item.title} className="acc-art-img" />
                 {isOpen && (

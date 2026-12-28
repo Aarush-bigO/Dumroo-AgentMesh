@@ -18,7 +18,7 @@ export const TraceWaterfall: React.FC<Props> = ({ steps }) => {
   return (
     <div className="stack" style={{ gap: 10 }}>
       <div className="metric-label" style={{ display: "flex", justifyContent: "space-between" }}>
-        <span>AgentNeo-Style Execution Trace Waterfall ({steps.length} Spans)</span>
+        <span>Execution Trace Waterfall ({steps.length} Spans)</span>
         <span className="mono dim">Click any span to inspect cryptographic proof &amp; WHY</span>
       </div>
 

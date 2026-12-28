@@ -21,7 +21,7 @@ interface Props {
   onRunDemo: () => void;
 }
 
-export const FlamHero: React.FC<Props> = ({ onRunDemo }) => {
+export const ShowcaseHero: React.FC<Props> = ({ onRunDemo }) => {
   return (
     <>
       <section id="top" className="hero-wrap">

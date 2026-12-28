@@ -158,7 +158,7 @@ def test_fastapi_endpoints():
     assert len(st.json()["agents"]) >= 4
 
 
-def test_likeminds_semantic_discovery(tmp_path: Path):
+def test_semantic_discovery(tmp_path: Path):
     from app.discovery import semantic_discover
 
     net = _fresh_net(tmp_path)

@@ -22,16 +22,16 @@ import { api, type RegisterAgentPayload } from "./api";
 import { AgentInspector } from "./components/AgentInspector";
 import { AuditLedger } from "./components/AuditLedger";
 import { FlowCanvas } from "./components/FlowCanvas";
-import { AgentDetailPage } from "./components/flam/AgentDetailPage";
-import { AgentsBento } from "./components/flam/AgentsBento";
-import { AttacksAccordion } from "./components/flam/AttacksAccordion";
-import { FilmGrainOverlay } from "./components/flam/CinemaFX";
-import { ComparisonBento } from "./components/flam/ComparisonBento";
-import { DunesFooter } from "./components/flam/DunesFooter";
-import { FlamHero } from "./components/flam/FlamHero";
-import { FlamNav } from "./components/flam/FlamNav";
-import { OrchestrationCanvas } from "./components/flam/OrchestrationCanvas";
-import { PillarsShowcase } from "./components/flam/PillarsShowcase";
+import { AgentDetailPage } from "./components/showcase/AgentDetailPage";
+import { AgentsBento } from "./components/showcase/AgentsBento";
+import { AttacksAccordion } from "./components/showcase/AttacksAccordion";
+import { FilmGrainOverlay } from "./components/showcase/CinemaFX";
+import { ComparisonBento } from "./components/showcase/ComparisonBento";
+import { DunesFooter } from "./components/showcase/DunesFooter";
+import { OrchestrationCanvas } from "./components/showcase/OrchestrationCanvas";
+import { PillarsShowcase } from "./components/showcase/PillarsShowcase";
+import { ShowcaseHero } from "./components/showcase/ShowcaseHero";
+import { ShowcaseNav } from "./components/showcase/ShowcaseNav";
 import { SemanticDiscoveryCard } from "./components/SemanticDiscoveryCard";
 import { TaskLab } from "./components/TaskLab";
 import type { DiscoveryResult, MeshState } from "./types";
@@ -290,7 +290,7 @@ export function App() {
     <div className="app-shell">
       <FilmGrainOverlay />
 
-      <FlamNav
+      <ShowcaseNav
         totalEntries={state.audit_integrity.total_entries}
         defendedCount={defendedTypes}
         onNavigate={navigate}
@@ -469,10 +469,10 @@ export function App() {
         </div>
       )}
 
-      {/* ROUTE 3: Pure, Calm, Flam-Grade Flagship Homepage (Zero backend noise, zero neon red/green!) */}
+      {/* ROUTE 3: Flagship AgentMesh Showcase Homepage */}
       {route === "home" && (
         <>
-          <FlamHero onRunDemo={handleRunTask} />
+          <ShowcaseHero onRunDemo={handleRunTask} />
           <PillarsShowcase state={state} />
           <ComparisonBento />
           <AgentsBento agents={state.agents} onOpenAgentPage={(id) => navigate(`#/agents/${id}`)} />

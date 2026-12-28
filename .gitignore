@@ -1,4 +1,4 @@
-_references/
+.notes/
 .venv/
 node_modules/
 .next/

@@ -1,5 +1,5 @@
 /* ======================================================================
-   AgentMesh — Flam-Inspired Editorial Cinema Design System
+   AgentMesh — Editorial Cinema Design System
    Matte obsidian #0f0f0f · Warm copper/amber/sand photography · Specular glass rims
    ====================================================================== */
 :root {
@@ -366,7 +366,7 @@ html, body {
   font-size: 15px;
 }
 
-/* Story Progress Bar Tabs (Flam Flicks/Airboards/Visual Agents) */
+/* Story Progress Bar Tabs */
 .story-tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -526,7 +526,7 @@ html, body {
 .orb-sage { background: radial-gradient(circle at 30% 28%, #eef4f0 0%, #98b8ac 45%, #23332d 100%); }
 .orb-crimson { background: radial-gradient(circle at 34% 28%, #f8c2b4 0%, #8f3538 48%, #1a0c0e 100%); }
 
-/* Expanding 3-Card Attack Accordion (Flam Omni-Channel Distribution) */
+/* Expanding 3-Card Attack Accordion */
 .accordion-row {
   display: flex;
   gap: 16px;
@@ -912,14 +912,14 @@ th { position: sticky; top: 0; z-index: 5; background: #141312; color: var(--tex
 .seg-btn.active { background: #f3ebbf; color: #12100e; }
 
 /* ======================================================================
-   Flam Dropdowns, Orchestration Node Canvas, Dedicated 3D Agent Pages
+   Navigation Dropdowns, Orchestration Node Canvas, Dedicated 3D Agent Pages
    ====================================================================== */
 .nav-link-active {
   background: rgba(255, 255, 255, 0.12);
   color: #fff;
 }
 
-.flam-dropdown {
+.mesh-dropdown {
   position: absolute;
   top: calc(100% + 12px);
   left: 0;
@@ -934,7 +934,7 @@ th { position: sticky; top: 0; z-index: 5; background: #141312; color: var(--tex
   z-index: 80;
 }
 
-.flam-dd-row {
+.mesh-dd-row {
   width: 100%;
   display: flex;
   align-items: center;
@@ -950,11 +950,11 @@ th { position: sticky; top: 0; z-index: 5; background: #141312; color: var(--tex
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
-.flam-dd-row:hover {
+.mesh-dd-row:hover {
   background: rgba(255, 255, 255, 0.08);
   color: #fff;
 }
-.flam-dd-row.has-divider {
+.mesh-dd-row.has-divider {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -1404,7 +1404,7 @@ th { position: sticky; top: 0; z-index: 5; background: #141312; color: var(--tex
 }
 
 /* ======================================================================
-   95% Flam Production Token Perfection Pass (OKLCH Gradients, Fade Masks,
+   Typography & Surface Polish (OKLCH Gradients, Fade Masks,
    Metallic Comparison Bento, Superscript Pills, Dock Tooltips)
    ====================================================================== */
 .hero-h1 {
@@ -1448,7 +1448,7 @@ th { position: sticky; top: 0; z-index: 5; background: #141312; color: var(--tex
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.36) !important;
 }
 
-/* Exact semantic node pill taxonomy from Flam production CSS */
+/* Semantic node pill taxonomy */
 .orch-tag-indigo {
   background: #172554 !important;
   border-color: #1e3a8a !important;

@@ -1,7 +1,7 @@
 """Autonomous capability + semantic expertise + permission-scope + EigenTrust-gated discovery.
 
 No human picks the partner — the Coordinator calls `discover_partner(...)` (exact
-capability routing) or `semantic_discover(...)` (Likeminds-inspired natural-language
+capability routing) or `semantic_discover(...)` (pure-Python natural-language
 cosine similarity across capabilities, role, owner, and expertise description).
 Every inclusion/exclusion reason is recorded for Human Control explainability.
 """
@@ -59,7 +59,7 @@ def semantic_discover(
     min_trust: float = 0.25,
     exclude_ids: set[str] | None = None,
 ) -> DiscoveryResult:
-    """Likeminds-inspired semantic discovery using pure-Python cosine similarity + EigenTrust."""
+    """Natural-language semantic discovery using pure-Python cosine similarity + EigenTrust."""
     q_tokens = _tokenize(query)
     excluded = exclude_ids or set()
     candidates: list[DiscoveryCandidate] = []
