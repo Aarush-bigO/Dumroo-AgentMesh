@@ -27,6 +27,16 @@ export const ShowcaseNav: React.FC<Props> = ({ totalEntries, defendedCount, onNa
   const [scrolled, setScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState<"agents" | "defenses" | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const openHover = (menu: "agents" | "defenses") => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    setOpenMenu(menu);
+  };
+  const scheduleClose = () => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => setOpenMenu(null), 160);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -77,8 +87,12 @@ export const ShowcaseNav: React.FC<Props> = ({ totalEntries, defendedCount, onNa
             AgentMesh
           </a>
 
-          {/* Agents dropdown with live mini 3D orbs! */}
-          <div style={{ position: "relative" }}>
+          {/* Agents dropdown with live mini 3D orbs — opens smoothly on hover or click */}
+          <div
+            style={{ position: "relative" }}
+            onMouseEnter={() => openHover("agents")}
+            onMouseLeave={scheduleClose}
+          >
             <button
               type="button"
               className={`nav-link ${openMenu === "agents" ? "nav-link-active" : ""}`}
@@ -114,8 +128,12 @@ export const ShowcaseNav: React.FC<Props> = ({ totalEntries, defendedCount, onNa
             )}
           </div>
 
-          {/* Defenses dropdown */}
-          <div style={{ position: "relative" }}>
+          {/* Defenses dropdown — text-only frosted card, opens on hover or click */}
+          <div
+            style={{ position: "relative" }}
+            onMouseEnter={() => openHover("defenses")}
+            onMouseLeave={scheduleClose}
+          >
             <button
               type="button"
               className={`nav-link ${openMenu === "defenses" ? "nav-link-active" : ""}`}

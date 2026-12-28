@@ -1,5 +1,5 @@
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import { VolumetricParticles } from "./CinemaFX";
 
@@ -22,16 +22,32 @@ interface Props {
 }
 
 export const ShowcaseHero: React.FC<Props> = ({ onRunDemo }) => {
+  const heroRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.03, 1.12]);
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -34]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.18]);
+
   return (
     <>
-      <section id="top" className="hero-wrap">
+      <section id="top" ref={heroRef} className="hero-wrap">
         <div className="hero-plate glass-rim">
-          <img src="/assets/hero-waves.jpg" alt="" className="hero-bg-img" />
+          <motion.img
+            src="/assets/hero-waves.jpg"
+            alt=""
+            className="hero-bg-img"
+            style={{ y: bgY, scale: bgScale }}
+          />
           <div className="volumetric-beam" aria-hidden="true" />
           <VolumetricParticles count={46} tint="champagne" opacity={0.62} />
           <div className="hero-vignette" />
           <motion.div
             className="hero-content"
+            style={{ y: textY, opacity: textOpacity }}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}

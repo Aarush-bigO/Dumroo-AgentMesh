@@ -1,8 +1,35 @@
 import React, { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { VolumetricParticles } from "./CinemaFX";
 
 const AUDIENCES = ["Dumroo Judges", "Security Teams", "AI Researchers", "Your Agents"];
+const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789·•";
+
+function useDustScramble(target: string): string {
+  const [display, setDisplay] = useState(target);
+  useEffect(() => {
+    let frame = 0;
+    const totalFrames = 14;
+    const id = window.setInterval(() => {
+      frame += 1;
+      const revealCount = Math.floor((frame / totalFrames) * target.length);
+      const next = target
+        .split("")
+        .map((ch, i) => {
+          if (ch === " ") return " ";
+          if (i < revealCount) return ch;
+          return SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+        })
+        .join("");
+      setDisplay(next);
+      if (frame >= totalFrames) {
+        setDisplay(target);
+        window.clearInterval(id);
+      }
+    }, 32);
+    return () => window.clearInterval(id);
+  }, [target]);
+  return display;
+}
 
 interface Props {
   onRunAllAttacks: () => void;
@@ -11,9 +38,10 @@ interface Props {
 export const DunesFooter: React.FC<Props> = ({ onRunAllAttacks }) => {
   const [idx, setIdx] = useState(0);
   useEffect(() => {
-    const id = window.setInterval(() => setIdx((i) => (i + 1) % AUDIENCES.length), 2600);
+    const id = window.setInterval(() => setIdx((i) => (i + 1) % AUDIENCES.length), 2800);
     return () => window.clearInterval(id);
   }, []);
+  const scrambledAudience = useDustScramble(AUDIENCES[idx]);
 
   return (
     <>
@@ -56,18 +84,9 @@ export const DunesFooter: React.FC<Props> = ({ onRunAllAttacks }) => {
           <div className="footer-cta-pill glass-rim">
             <span>
               Explore AgentMesh for{" "}
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={AUDIENCES[idx]}
-                  className="morph-word"
-                  initial={{ opacity: 0, filter: "blur(6px)", y: 4 }}
-                  animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                  exit={{ opacity: 0, filter: "blur(6px)", y: -4 }}
-                  transition={{ duration: 0.35 }}
-                >
-                  {AUDIENCES[idx]}
-                </motion.span>
-              </AnimatePresence>
+              <span className="morph-word mono" style={{ fontFamily: "var(--font-display)", minWidth: 142 }}>
+                {scrambledAudience}
+              </span>
             </span>
             <button className="btn-frosted" style={{ padding: "9px 20px", fontSize: 13 }} onClick={onRunAllAttacks}>
               Run 3 Attacks

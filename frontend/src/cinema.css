@@ -169,21 +169,102 @@
     0 0 80px rgba(232, 178, 128, 0.12) !important;
 }
 
-/* Ensure subtle warm ambient depth inside the global obsidian canvas */
+/* Ensure pure #080808 obsidian depth with subtle warm ambient light */
 .app-shell {
   background:
     radial-gradient(1200px 680px at 50% 0%, rgba(201, 115, 67, 0.06), transparent 60%),
     radial-gradient(1000px 580px at 85% 42%, rgba(188, 212, 203, 0.04), transparent 58%),
     radial-gradient(1000px 640px at 15% 74%, rgba(232, 178, 128, 0.045), transparent 62%),
-    #0f0f0f !important;
+    #080808 !important;
 }
 
-/* Subtle horizontal specular highlight along top of the live workspace & cards */
+/* Warm espresso-bronze top announcement strip */
+.announce-bar {
+  background: linear-gradient(90deg, #3d2a24 0%, #241814 48%, #140e0c 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Scroll-Pinned 3-Tab Showcase Track */
+.pillars-scroll-track {
+  position: relative;
+  min-height: 220vh;
+  padding-top: 64px;
+}
+.pillars-sticky-stage {
+  position: sticky;
+  top: 78px;
+  padding-bottom: 24px;
+}
+@media (max-width: 900px) {
+  .pillars-scroll-track {
+    min-height: auto;
+  }
+  .pillars-sticky-stage {
+    position: relative;
+    top: 0;
+  }
+}
+
+/* Luminous Rose-Champagne Metallic Comparison Shell */
 .compare-gold {
+  background: linear-gradient(155deg, #f5d5ce 0%, #d8b5a8 48%, #a88e87 100%) !important;
+  color: #161210 !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    inset 0 -18px 36px rgba(154, 108, 72, 0.18),
-    0 24px 64px rgba(216, 179, 124, 0.22) !important;
+    inset 0 -18px 36px rgba(130, 88, 72, 0.2),
+    0 24px 64px rgba(216, 179, 152, 0.22) !important;
+}
+
+/* Editorial Copper-Amber Radial Wash Insights Card */
+.insights-editorial-card {
+  position: relative;
+  margin-top: 24px;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #0b0a09;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 46px 44px;
+}
+.insights-copper-wash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(620px 380px at 94% 4%, rgba(212, 126, 68, 0.34) 0%, rgba(164, 86, 42, 0.14) 38%, transparent 72%);
+  pointer-events: none;
+}
+.insights-editorial-h3 {
+  margin: 0;
+  max-width: 680px;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.1vw, 2.7rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: #f5f3ee;
+}
+.insights-grid-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 32px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.insights-cell {
+  background: rgba(12, 11, 10, 0.86);
+  padding: 24px 26px;
+}
+.insights-cell-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: #f5f3ee;
+}
+@media (max-width: 720px) {
+  .insights-editorial-card { padding: 30px 22px; }
+  .insights-grid-2x2 { grid-template-columns: 1fr; }
 }
 
 /* ======================================================================
