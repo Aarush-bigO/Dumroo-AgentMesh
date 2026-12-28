@@ -136,7 +136,7 @@ export const SybilRingNode: React.FC<NodeProps> = ({ data }) => {
     >
       <Handle type="target" position={Position.Left} className="rf-handle-hidden" />
       <Handle type="source" position={Position.Right} className="rf-handle-hidden" />
-      <div className="mono" style={{ fontSize: 10.5, fontWeight: 700, color: "#fda4af" }}>{agent.agent_id}</div>
+      <div className="mono" style={{ fontSize: 10.5, fontWeight: 700, color: "#e4b4a8" }}>{agent.agent_id}</div>
       <div className="mono" style={{ fontSize: 9, color: "#94a3b8" }}>
         e={agent.eigentrust_score.toFixed(2)} · ★{agent.naive_avg_rating.toFixed(1)}
       </div>
@@ -151,7 +151,7 @@ export const SybilGroupNode: React.FC<NodeProps> = ({ data }) => {
       <div className="rf-sybil-group-header mono">
         <span>ISOLATED SYBIL COLLUSION RING ({count} ACCOUNTS)</span>
         <span>
-          NAIVE: <strong style={{ color: "#fda4af" }}>{naiveAvg.toFixed(2)}★</strong> · EIGENTRUST:{" "}
+          NAIVE: <strong style={{ color: "#e4b4a8" }}>{naiveAvg.toFixed(2)}★</strong> · EIGENTRUST:{" "}
           <strong style={{ color: "#6ee7b7" }}>{eigenScore.toFixed(4)}</strong>
         </span>
       </div>

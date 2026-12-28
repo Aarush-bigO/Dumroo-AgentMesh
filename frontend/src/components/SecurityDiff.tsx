@@ -54,7 +54,7 @@ export const SecurityDiff: React.FC<Props> = ({ before, after }) => {
       <div className="diff-header mono">
         <span>Unified Security Patch Diff</span>
         <span>
-          <span style={{ color: "#fda4af" }}>-{deleted}</span>{" "}
+          <span style={{ color: "#e4b4a8" }}>-{deleted}</span>{" "}
           <span style={{ color: "#6ee7b7" }}>+{added}</span>
         </span>
       </div>

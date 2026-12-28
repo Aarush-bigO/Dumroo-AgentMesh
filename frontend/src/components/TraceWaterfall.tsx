@@ -28,10 +28,10 @@ export const TraceWaterfall: React.FC<Props> = ({ steps }) => {
           const isSel = idx === selectedIdx;
           const color =
             s.status === "OK" || s.status === "PASS"
-              ? "#10b981"
+              ? "#c8d0ca"
               : s.status === "HALTED"
-              ? "#f59e0b"
-              : "#f43f5e";
+              ? "#d4a874"
+              : "#c98676";
           const startPct = (idx / total) * 82;
           const widthPct = Math.max(14, (1 / total) * 95);
 
@@ -73,9 +73,9 @@ export const TraceWaterfall: React.FC<Props> = ({ steps }) => {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               {active.status === "OK" || active.status === "PASS" ? (
-                <CheckCircle2 size={14} color="#10b981" />
+                <CheckCircle2 size={14} color="#f3ebbf" />
               ) : (
-                <ShieldAlert size={14} color="#f43f5e" />
+                <ShieldAlert size={14} color="#c98676" />
               )}
               <span className="mono" style={{ fontWeight: 700, fontSize: 12 }}>
                 {active.actor} → {active.target} ({active.step})
@@ -84,7 +84,7 @@ export const TraceWaterfall: React.FC<Props> = ({ steps }) => {
             <span className="mono dim" style={{ fontSize: 10.5 }}>{active.timestamp}</span>
           </div>
           <div style={{ fontSize: 12, marginTop: 6, color: "#e2e8f0" }}>
-            <strong style={{ color: "#7dd3fc" }}>WHY:</strong> {active.why}
+            <strong style={{ color: "#f3ebbf" }}>WHY:</strong> {active.why}
           </div>
           {Object.keys(active.data || {}).length > 0 && (
             <div className="mono dim" style={{ fontSize: 10.5, marginTop: 6, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>

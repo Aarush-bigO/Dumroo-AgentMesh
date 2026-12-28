@@ -406,7 +406,7 @@ export const AgentDetailPage: React.FC<Props> = ({
               </div>
               <div className="metric-box">
                 <div className="metric-label">EigenTrust-lite</div>
-                <div className="metric-val" style={{ color: agent.eigentrust_score > 0 ? "#86efac" : "#a3a09a" }}>
+                <div className="metric-val" style={{ color: agent.eigentrust_score > 0 ? "#f3ebbf" : "#a3a09a" }}>
                   {agent.eigentrust_score.toFixed(4)}
                 </div>
               </div>

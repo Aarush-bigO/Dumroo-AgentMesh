@@ -75,7 +75,7 @@ export const AgentInspector: React.FC<Props> = ({ agent, onControl, onRegister }
       <div className="card-body stack" style={{ gap: 12 }}>
         {showForm ? (
           <form onSubmit={handleSubmit} className="stack" style={{ gap: 8 }}>
-            <div className="metric-label" style={{ color: "#7dd3fc" }}>
+            <div className="metric-label" style={{ color: "#f3ebbf" }}>
               Register Custom Agent (auto-generates Ed25519 did:key)
             </div>
             <div className="two-col" style={{ gap: 8 }}>
@@ -154,7 +154,7 @@ export const AgentInspector: React.FC<Props> = ({ agent, onControl, onRegister }
                 required
               />
             </div>
-            {err && <div style={{ fontSize: 11.5, color: "#fda4af" }}>{err}</div>}
+            {err && <div style={{ fontSize: 11.5, color: "#e4b4a8" }}>{err}</div>}
             <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
               {busy ? "Signing Agent Card…" : "Mint Ed25519 Key & Register"}
             </button>

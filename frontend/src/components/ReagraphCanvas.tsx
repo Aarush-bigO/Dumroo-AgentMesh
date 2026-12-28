@@ -33,7 +33,7 @@ export const ReagraphCanvasView: React.FC<Props> = ({ agents, selectedId, onSele
     const n: GraphNode[] = agents.map((a) => {
       const fill =
         globalKilled || a.status === "REVOKED" || a.status === "QUARANTINED"
-          ? "#f43f5e"
+          ? "#c98676"
           : a.status === "PAUSED"
           ? "#e2a462"
           : a.is_adversary
@@ -55,13 +55,13 @@ export const ReagraphCanvasView: React.FC<Props> = ({ agents, selectedId, onSele
       { id: "rg-1", source: "nexus-coord", target: "sentinel-sec", label: "scan", fill: "#f3ebbf" },
       { id: "rg-2", source: "sentinel-sec", target: "forge-patch", label: "findings", fill: "#e8c6b8" },
       { id: "rg-3", source: "forge-patch", target: "veritas-qa", label: "patch", fill: "#bcd4cb" },
-      { id: "rg-4", source: "veritas-qa", target: "nexus-coord", label: "receipt", fill: "#86efac" },
+      { id: "rg-4", source: "veritas-qa", target: "nexus-coord", label: "receipt", fill: "#f3ebbf" },
     ];
     if (ids.has("mallory-rogue")) {
-      e.push({ id: "rg-mal", source: "mallory-rogue", target: "sentinel-sec", label: "spoof blocked", fill: "#f43f5e" });
+      e.push({ id: "rg-mal", source: "mallory-rogue", target: "sentinel-sec", label: "spoof blocked", fill: "#c98676" });
     }
     if (ids.has("shoddy-coder")) {
-      e.push({ id: "rg-sho", source: "shoddy-coder", target: "veritas-qa", label: "slashed QA", fill: "#f43f5e" });
+      e.push({ id: "rg-sho", source: "shoddy-coder", target: "veritas-qa", label: "slashed QA", fill: "#c98676" });
     }
     const sybils = agents.filter((a) => a.agent_id.startsWith("sybil-"));
     for (let i = 0; i < sybils.length; i++) {
@@ -70,7 +70,7 @@ export const ReagraphCanvasView: React.FC<Props> = ({ agents, selectedId, onSele
           id: `rg-syb-${i}-${j}`,
           source: sybils[i].agent_id,
           target: sybils[j].agent_id,
-          fill: "#f43f5e",
+          fill: "#c98676",
         });
       }
     }

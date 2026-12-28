@@ -218,9 +218,9 @@ export const AuditLedger: React.FC<Props> = ({ agents, audit, integrity, onVerif
           <div>
             <div className="card-title">
               {integrity.valid ? (
-                <ShieldCheck size={15} color="#10b981" />
+                <ShieldCheck size={15} color="#f3ebbf" />
               ) : (
-                <ShieldAlert size={15} color="#f43f5e" />
+                <ShieldAlert size={15} color="#c98676" />
               )}
               Bonus · Tamper-Evident SHA-256 Hash-Chained Audit Ledger
             </div>
@@ -293,13 +293,13 @@ export const AuditLedger: React.FC<Props> = ({ agents, audit, integrity, onVerif
                       <div className="mono" style={{ fontWeight: 600, fontSize: 11.5 }}>{entry.action}</div>
                       <div className="dim mono" style={{ fontSize: 10.5 }}>{entry.actor_id}</div>
                     </td>
-                    <td style={{ maxWidth: 440, color: broken ? "#fecdd3" : "var(--text)" }}>
+                    <td style={{ maxWidth: 440, color: broken ? "#e4b4a8" : "var(--text)" }}>
                       {broken && <strong>[TAMPER DETECTED] </strong>}
                       {entry.reason}
                     </td>
                     <td className="mono dim" style={{ fontSize: 10.5 }}>
                       <div>prev: {entry.prev_hash.slice(0, 10)}…</div>
-                      <div style={{ color: broken ? "#fda4af" : "#7dd3fc" }}>
+                      <div style={{ color: broken ? "#e4b4a8" : "#d9cbb3" }}>
                         hash: {entry.entry_hash.slice(0, 10)}…
                       </div>
                     </td>

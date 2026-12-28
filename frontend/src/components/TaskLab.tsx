@@ -181,7 +181,7 @@ export const TaskLab: React.FC<Props> = ({
                         latestTask.findings.map((f, idx) => (
                           <div key={idx} className="probe-row" style={{ marginTop: 0 }}>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                              <span className="mono" style={{ fontSize: 11, fontWeight: 700, color: f.severity === "CRITICAL" ? "#fda4af" : "#fcd34d" }}>
+                              <span className="mono" style={{ fontSize: 11, fontWeight: 700, color: f.severity === "CRITICAL" ? "#e4b4a8" : "#d4a874" }}>
                                 {f.rule_id}{f.bandit_id ? ` · ${f.bandit_id}` : ""} · L{f.line}
                               </span>
                               <span className={`pill ${f.severity === "CRITICAL" ? "pill-rose" : "pill-amber"}`}>
@@ -206,7 +206,7 @@ export const TaskLab: React.FC<Props> = ({
                       style={{
                         maxHeight: 280,
                         overflowY: "auto",
-                        color: latestTask.status === "FAILED" ? "#fecdd3" : "#a7f3d0",
+                        color: latestTask.status === "FAILED" ? "#e4b4a8" : "#f3ebbf",
                       }}
                     >
                       {latestTask.patch.patched_code}
@@ -248,7 +248,7 @@ export const TaskLab: React.FC<Props> = ({
                         </div>
                         <div style={{ marginTop: 6, display: "flex", flexDirection: "column", gap: 3 }}>
                           {r.checks.map((c, i) => (
-                            <div key={i} style={{ fontSize: 11.5, color: c.passed ? "#a7f3d0" : "#fda4af" }}>
+                            <div key={i} style={{ fontSize: 11.5, color: c.passed ? "#f3ebbf" : "#e4b4a8" }}>
                               {c.passed ? "✓" : "✗"} <strong>{c.name}:</strong> {c.detail}
                             </div>
                           ))}
@@ -275,7 +275,7 @@ export const TaskLab: React.FC<Props> = ({
                           <div className="muted" style={{ fontSize: 11, marginTop: 3 }}>
                             Parent: <span className="mono">[{t.parent_scopes.join(", ")}]</span>
                           </div>
-                          <div style={{ fontSize: 11, color: "#7dd3fc", marginTop: 2 }}>
+                          <div style={{ fontSize: 11, color: "#d9cbb3", marginTop: 2 }}>
                             Delegated (⊆): <span className="mono">[{t.delegated_scopes.join(", ")}]</span>
                           </div>
                         </div>

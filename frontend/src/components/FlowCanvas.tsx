@@ -193,7 +193,7 @@ const FlowCanvasInner: React.FC<Props> = ({ agents, selectedId, onSelect, global
         source: "mallory-rogue",
         target: "sentinel-sec",
         targetHandle: "l-in",
-        data: { label: "spoof blocked", color: "#f43f5e", dashed: true },
+        data: { label: "spoof blocked", color: "#c98676", dashed: true },
       });
     }
     if (ids.has("shoddy-coder")) {
@@ -203,7 +203,7 @@ const FlowCanvasInner: React.FC<Props> = ({ agents, selectedId, onSelect, global
         source: "shoddy-coder",
         target: "veritas-qa",
         targetHandle: "r-in",
-        data: { label: "slashed QA", color: "#f43f5e", dashed: true },
+        data: { label: "slashed QA", color: "#c98676", dashed: true },
       });
     }
 
@@ -213,7 +213,7 @@ const FlowCanvasInner: React.FC<Props> = ({ agents, selectedId, onSelect, global
         type: "packet",
         source: sybils[i].agent_id,
         target: sybils[i + 1].agent_id,
-        data: { color: "#f43f5e", dashed: true },
+        data: { color: "#c98676", dashed: true },
       });
     }
 
@@ -266,7 +266,7 @@ const FlowCanvasInner: React.FC<Props> = ({ agents, selectedId, onSelect, global
         <span><span className="dot" style={{ background: "#f3ebbf", marginRight: 5 }} />Trust Anchor</span>
         <span><span className="dot" style={{ background: "#bcd4cb", marginRight: 5 }} />Active Specialist</span>
         <span><span className="dot" style={{ background: "#e2a462", marginRight: 5 }} />Paused</span>
-        <span><span className="dot" style={{ background: "#f43f5e", marginRight: 5 }} />Quarantined / Adversary</span>
+        <span><span className="dot" style={{ background: "#c98676", marginRight: 5 }} />Quarantined / Adversary</span>
         <span className="dim">Drag nodes · scroll to zoom · click any card to inspect signed DID &amp; controls.</span>
       </div>
     </div>
