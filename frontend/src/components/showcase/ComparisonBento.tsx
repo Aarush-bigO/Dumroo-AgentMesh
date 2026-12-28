@@ -1,4 +1,5 @@
 import React from "react";
+import { motion } from "framer-motion";
 import { Check, X } from "lucide-react";
 
 const ROWS = [
@@ -10,7 +11,13 @@ const ROWS = [
 ];
 
 export const ComparisonBento: React.FC = () => (
-  <section className="band">
+  <motion.section
+    className="band"
+    initial={{ opacity: 0, y: 26 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, amount: 0.14 }}
+    transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+  >
     <div className="band-center">
       <h2 className="band-h2 grad-blush">
         Let the network <span className="serif-italic">prove</span> it
@@ -67,5 +74,5 @@ export const ComparisonBento: React.FC = () => (
         </div>
       </div>
     </div>
-  </section>
+  </motion.section>
 );

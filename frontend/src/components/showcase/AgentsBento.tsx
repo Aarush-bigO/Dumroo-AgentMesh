@@ -1,4 +1,5 @@
 import React from "react";
+import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import type { AgentProfile } from "../../types";
 import { VolumetricParticles } from "./CinemaFX";
@@ -19,7 +20,14 @@ const CARDS: Array<{ id: string; title: string; orb: OrbVariant; fallback: strin
 
 export const AgentsBento: React.FC<Props> = ({ agents, onOpenAgentPage }) => {
   return (
-    <section id="agents" className="band">
+    <motion.section
+      id="agents"
+      className="band"
+      initial={{ opacity: 0, y: 26 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.14 }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="models-plate glass-rim">
         <img src="/assets/models-streaks.jpg" alt="" className="models-bg-img" />
         <div className="volumetric-beam volumetric-beam-left" aria-hidden="true" />
@@ -58,7 +66,7 @@ export const AgentsBento: React.FC<Props> = ({ agents, onOpenAgentPage }) => {
                 <div style={{ fontSize: 12.5, color: "rgba(245,243,238,0.68)", lineHeight: 1.5, flex: 1 }}>
                   {live?.description || c.fallback}
                 </div>
-                <div className="mono" style={{ marginTop: 14, fontSize: 10.5, color: live?.status === "QUARANTINED" ? "#fda4af" : "#f3ebbf" }}>
+                <div className="mono" style={{ marginTop: 14, fontSize: 10.5, color: live?.status === "QUARANTINED" ? "#d8a397" : "#f3ebbf" }}>
                   {live ? `REP ${live.reputation_score.toFixed(2)} · ${live.status}` : "EXPLORE 3D →"}
                 </div>
               </button>
@@ -66,6 +74,6 @@ export const AgentsBento: React.FC<Props> = ({ agents, onOpenAgentPage }) => {
           })}
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 };

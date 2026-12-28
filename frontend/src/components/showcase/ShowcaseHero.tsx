@@ -48,7 +48,7 @@ export const ShowcaseHero: React.FC<Props> = ({ onRunDemo }) => {
               <button className="btn-frosted glass-rim" onClick={onRunDemo}>
                 Run 3-Agent Demo
               </button>
-              <a href="#attacks" className="btn-frosted" style={{ background: "rgba(255,255,255,0.06)" }}>
+              <a href="#/home#attacks" className="btn-frosted" style={{ background: "rgba(255,255,255,0.06)" }}>
                 Launch Attack Arena <ArrowDown size={14} />
               </a>
             </div>

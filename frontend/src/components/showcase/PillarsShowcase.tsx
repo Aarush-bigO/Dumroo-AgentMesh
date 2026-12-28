@@ -18,7 +18,7 @@ const PILLARS = [
     m2Val: "2 engines",
     m2Lbl: "Exact + Semantic match",
     cta: "Inspect Network",
-    href: "#network",
+    href: "#/console",
     icon: Fingerprint,
     accent: "#f3ebbf",
   },
@@ -32,7 +32,7 @@ const PILLARS = [
     m2Val: "100%",
     m2Lbl: "Deterministic QA checks",
     cta: "Run Live Task",
-    href: "#task-lab",
+    href: "#/console",
     icon: Network,
     accent: "#e8c6b8",
   },
@@ -46,7 +46,7 @@ const PILLARS = [
     m2Val: "SHA-256",
     m2Lbl: "Tamper-evident ledger",
     cta: "Test 3 Attacks",
-    href: "#attacks",
+    href: "#/home#attacks",
     icon: ShieldCheck,
     accent: "#bcd4cb",
   },
@@ -76,7 +76,14 @@ export const PillarsShowcase: React.FC<Props> = ({ state }) => {
   const sentinel = state.agents.find((a) => a.agent_id === "sentinel-sec");
 
   return (
-    <section id="pillars" className="band">
+    <motion.section
+      id="pillars"
+      className="band"
+      initial={{ opacity: 0, y: 26 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.14 }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="band-center">
         <h2 className="band-h2 grad-blush">Cryptographic trust primitives</h2>
         <p className="band-sub">
@@ -182,7 +189,7 @@ export const PillarsShowcase: React.FC<Props> = ({ state }) => {
                   </div>
                   <div className="metric-box">
                     <div className="metric-label">Signed Receipts</div>
-                    <div className="metric-val" style={{ color: "#86efac" }}>{state.receipts.length}</div>
+                    <div className="metric-val" style={{ color: "#f3ebbf" }}>{state.receipts.length}</div>
                   </div>
                 </div>
               </div>
@@ -219,6 +226,6 @@ export const PillarsShowcase: React.FC<Props> = ({ state }) => {
           </div>
         </motion.div>
       </AnimatePresence>
-    </section>
+    </motion.section>
   );
 };

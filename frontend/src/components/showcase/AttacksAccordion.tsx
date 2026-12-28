@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { motion } from "framer-motion";
 import { Bug, Fingerprint, ShieldCheck, Users, Zap } from "lucide-react";
 import type { AttackReport } from "../../types";
 
@@ -41,7 +42,14 @@ export const AttacksAccordion: React.FC<Props> = ({ attacks, onRunAttack, onRunA
   const getReport = (t: string) => attacks.find((a) => a.attack_type === t);
 
   return (
-    <section id="attacks" className="band">
+    <motion.section
+      id="attacks"
+      className="band"
+      initial={{ opacity: 0, y: 26 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className="band-center">
         <h2 className="band-h2 grad-blush">Three attacks. Zero compromises.</h2>
         <p className="band-sub">
@@ -182,6 +190,6 @@ export const AttacksAccordion: React.FC<Props> = ({ attacks, onRunAttack, onRunA
           );
         })}
       </div>
-    </section>
+    </motion.section>
   );
 };
