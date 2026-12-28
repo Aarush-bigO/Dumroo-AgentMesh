@@ -190,16 +190,18 @@ export const AgentDetailPage: React.FC<Props> = ({
   const [sciIdx, setSciIdx] = useState(0);
   const activeSci = spec.scienceTabs[sciIdx];
 
-  // 1. Full-viewport scroll-expanding stadium capsule (38vw x 34vh pill -> 96vw x 76vh cinema viewport)
+  // 1. Pure GPU scroll-expanding stadium capsule (clip-path morph -> ZERO layout thrash!)
   const heroTrackRef = useRef<HTMLDivElement | null>(null);
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroTrackRef,
     offset: ["start start", "end end"],
   });
-  const capsuleWidth = useTransform(heroScroll, [0, 0.72], ["42vw", "96vw"]);
-  const capsuleHeight = useTransform(heroScroll, [0, 0.72], ["34vh", "76vh"]);
-  const capsuleRadius = useTransform(heroScroll, [0, 0.72], [220, 24]);
-  const orbScale = useTransform(heroScroll, [0, 0.72], [0.95, 1.38]);
+  const capsuleClip = useTransform(
+    heroScroll,
+    [0, 0.72],
+    ["inset(18% 26% 18% 26% round 220px)", "inset(0% 0% 0% 0% round 24px)"]
+  );
+  const orbScale = useTransform(heroScroll, [0, 0.72], [0.95, 1.32]);
   const orbX = useTransform(heroScroll, [0.08, 0.58], ["0vw", "20vw"]);
   const calloutOpacity = useTransform(heroScroll, [0.12, 0.45], [0, 1]);
   const calloutX = useTransform(heroScroll, [0.12, 0.45], [-28, 0]);
@@ -268,14 +270,13 @@ export const AgentDetailPage: React.FC<Props> = ({
             </motion.div>
           </div>
 
-          {/* Protruding Scroll-Expanding Stadium Capsule -> Full-Screen Cinema Viewport */}
+          {/* Protruding GPU-Accelerated Scroll-Expanding Stadium Capsule -> Full-Screen Viewport */}
           <div className="capsule-expand-anchor">
             <motion.div
               className="model-capsule-expand dot-matrix glass-rim"
               style={{
-                width: capsuleWidth,
-                height: capsuleHeight,
-                borderRadius: capsuleRadius,
+                clipPath: capsuleClip,
+                WebkitClipPath: capsuleClip,
               }}
             >
               {/* Left live architectural callouts fade in as capsule expands */}
