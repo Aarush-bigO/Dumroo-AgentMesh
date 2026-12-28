@@ -108,7 +108,7 @@ export const DunesFooter: React.FC<Props> = ({ onRunAllAttacks }) => {
               <div>
                 <div className="footer-col-title">Network</div>
                 <a className="footer-link" href="#/home#pillars">Pillars</a>
-                <a className="footer-link" href="#/home#agents">Agent Bento</a>
+                <a className="footer-link" href="#/home#agents">Specialists</a>
                 <a className="footer-link" href="#/console">Live Console</a>
                 <a className="footer-link" href="#/agents/sentinel-sec">Sentinel 1</a>
               </div>

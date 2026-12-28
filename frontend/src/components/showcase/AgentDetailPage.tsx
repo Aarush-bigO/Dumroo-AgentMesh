@@ -198,13 +198,13 @@ export const AgentDetailPage: React.FC<Props> = ({
   });
   const capsuleClip = useTransform(
     heroScroll,
-    [0, 0.72],
-    ["inset(18% 26% 18% 26% round 220px)", "inset(0% 0% 0% 0% round 24px)"]
+    [0, 0.58],
+    ["inset(14% 24% 14% 24% round 220px)", "inset(0% 0% 0% 0% round 24px)"]
   );
-  const orbScale = useTransform(heroScroll, [0, 0.72], [0.95, 1.32]);
-  const orbX = useTransform(heroScroll, [0.08, 0.58], ["0vw", "20vw"]);
-  const calloutOpacity = useTransform(heroScroll, [0.12, 0.45], [0, 1]);
-  const calloutX = useTransform(heroScroll, [0.12, 0.45], [-28, 0]);
+  const orbScale = useTransform(heroScroll, [0, 0.58], [0.95, 1.28]);
+  const orbX = useTransform(heroScroll, [0.05, 0.48], ["0vw", "18vw"]);
+  const calloutOpacity = useTransform(heroScroll, [0.08, 0.34], [0, 1]);
+  const calloutX = useTransform(heroScroll, [0.08, 0.34], [-22, 0]);
   const titleOpacity = useTransform(heroScroll, [0, 0.45], [1, 0.15]);
   const titleY = useTransform(heroScroll, [0, 0.45], [0, -48]);
 
