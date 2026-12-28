@@ -1,0 +1,14 @@
+.git
+.venv
+_references
+.notes
+frontend/node_modules
+frontend/src
+backend/tests
+backend/*.db
+backend/*.db-*
+docs/screenshots
+docs/*.pdf
+__pycache__
+*.pyc
+.DS_Store

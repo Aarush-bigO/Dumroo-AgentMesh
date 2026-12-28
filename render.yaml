@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: dumroo-agentmesh
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: AGENTMESH_DB
+        value: /tmp/agentmesh.db
