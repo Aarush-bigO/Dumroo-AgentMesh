@@ -188,6 +188,7 @@ export const AgentDetailPage: React.FC<Props> = ({
 }) => {
   const spec = SPECS[agentId] ?? SPECS["sentinel-sec"];
   const [sciIdx, setSciIdx] = useState(0);
+  const [capsuleOpen, setCapsuleOpen] = useState(false);
   const activeSci = spec.scienceTabs[sciIdx];
 
   // 1. Pure GPU scroll-expanding stadium capsule (clip-path morph -> ZERO layout thrash!)
@@ -198,14 +199,17 @@ export const AgentDetailPage: React.FC<Props> = ({
   });
   const capsuleClip = useTransform(
     heroScroll,
-    [0, 0.58],
+    [0, 0.5],
     ["inset(14% 24% 14% 24% round 220px)", "inset(0% 0% 0% 0% round 24px)"]
   );
-  const orbScale = useTransform(heroScroll, [0, 0.58], [0.95, 1.24]);
-  const orbX = useTransform(heroScroll, [0.05, 0.52], ["0vw", "18vw"]);
-  const calloutX = useTransform(heroScroll, [0, 0.45], [-36, 0]);
-  const titleOpacity = useTransform(heroScroll, [0, 0.45], [1, 0.15]);
-  const titleY = useTransform(heroScroll, [0, 0.45], [0, -48]);
+  const orbScale = useTransform(heroScroll, [0, 0.5], [0.95, 1.24]);
+  const orbX = useTransform(heroScroll, [0.05, 0.48], ["0vw", "18vw"]);
+  const titleOpacity = useTransform(heroScroll, [0, 0.42], [1, 0.15]);
+  const titleY = useTransform(heroScroll, [0, 0.42], [0, -48]);
+  useMotionValueEvent(heroScroll, "change", (v) => {
+    const next = v >= 0.42;
+    setCapsuleOpen((prev) => (prev === next ? prev : next));
+  });
 
   // 2. Sticky scroll-scrubbed "THE SCIENCE OF TRUST" (01 -> 02 -> 03)
   const sciTrackRef = useRef<HTMLDivElement | null>(null);
@@ -278,10 +282,15 @@ export const AgentDetailPage: React.FC<Props> = ({
                 WebkitClipPath: capsuleClip,
               }}
             >
-              {/* Left live telemetry — naturally revealed by the expanding capsule curtain (never stuck invisible!) */}
-              <motion.div
+              {/* Left live telemetry — revealed cleanly once the capsule opens past the left edge (zero peek/clip, stays locked at 1) */}
+              <div
                 className="capsule-callout-left"
-                style={{ x: calloutX }}
+                style={{
+                  opacity: capsuleOpen ? 1 : 0,
+                  transform: capsuleOpen ? "translateX(0)" : "translateX(-16px)",
+                  transition: "opacity 0.28s ease, transform 0.34s cubic-bezier(0.16, 1, 0.3, 1)",
+                  pointerEvents: capsuleOpen ? "auto" : "none",
+                }}
               >
                 <span className="mono" style={{ fontSize: 10.5, letterSpacing: "0.12em", color: "#e8c6b8" }}>
                   LIVE VERIFIED TELEMETRY
@@ -299,7 +308,7 @@ export const AgentDetailPage: React.FC<Props> = ({
                     <span className="pill">{agent.status}</span>
                   </div>
                 )}
-              </motion.div>
+              </div>
 
               {/* Centered at 0% scroll -> glides right & scales up as capsule expands to full viewport */}
               <motion.div className="capsule-orbit" style={{ scale: orbScale, x: orbX }}>
