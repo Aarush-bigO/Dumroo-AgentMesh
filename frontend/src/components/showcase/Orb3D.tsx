@@ -6,172 +6,112 @@ interface Palette {
   base: [number, number, number];
   mid: [number, number, number];
   hi: [number, number, number];
-  rim: [number, number, number];
-  sss: [number, number, number];
+  rim: string;
   glow: string;
+  shadow: string;
 }
 
 const PALETTES: Record<OrbVariant, Palette> = {
   pearl: {
-    base: [24, 19, 17],
-    mid: [148, 128, 116],
-    hi: [252, 246, 236],
-    rim: [255, 228, 204],
-    sss: [232, 168, 124],
-    glow: "rgba(248, 228, 206, 0.36)",
+    base: [26, 20, 18],
+    mid: [162, 142, 128],
+    hi: [255, 248, 236],
+    rim: "rgba(255, 232, 208, 0.55)",
+    glow: "rgba(248, 228, 206, 0.34)",
+    shadow: "rgba(18, 12, 10, 0.85)",
   },
   eclipse: {
-    base: [12, 10, 12],
-    mid: [110, 82, 68],
-    hi: [246, 188, 148],
-    rim: [255, 214, 180],
-    sss: [220, 118, 66],
+    base: [16, 11, 10],
+    mid: [132, 92, 70],
+    hi: [248, 194, 152],
+    rim: "rgba(255, 214, 178, 0.52)",
     glow: "rgba(232, 162, 122, 0.38)",
+    shadow: "rgba(14, 8, 6, 0.88)",
   },
   iris: {
-    base: [16, 26, 30],
-    mid: [108, 144, 148],
-    hi: [240, 218, 174],
-    rim: [216, 240, 236],
-    sss: [134, 182, 168],
+    base: [16, 28, 32],
+    mid: [112, 152, 156],
+    hi: [242, 222, 182],
+    rim: "rgba(216, 242, 238, 0.48)",
     glow: "rgba(182, 216, 214, 0.34)",
+    shadow: "rgba(8, 16, 18, 0.86)",
   },
   sage: {
-    base: [14, 24, 20],
-    mid: [120, 162, 146],
-    hi: [242, 250, 244],
-    rim: [204, 236, 220],
-    sss: [122, 192, 158],
+    base: [14, 26, 21],
+    mid: [122, 168, 150],
+    hi: [244, 252, 246],
+    rim: "rgba(206, 238, 224, 0.5)",
     glow: "rgba(188, 218, 204, 0.34)",
+    shadow: "rgba(8, 16, 12, 0.86)",
   },
   crimson: {
-    base: [18, 7, 10],
-    mid: [148, 52, 54],
-    hi: [252, 198, 182],
-    rim: [248, 114, 118],
-    sss: [232, 68, 72],
-    glow: "rgba(201, 134, 118, 0.36)",
+    base: [20, 8, 11],
+    mid: [158, 60, 62],
+    hi: [252, 202, 186],
+    rim: "rgba(244, 154, 146, 0.5)",
+    glow: "rgba(201, 134, 118, 0.38)",
+    shadow: "rgba(16, 5, 8, 0.88)",
   },
 };
 
-function fbm(x: number, y: number): number {
-  const o1 = Math.sin(x * 2.1 + 0.8) * Math.cos(y * 1.9 - 0.5);
-  const o2 = Math.sin(x * 4.2 - y * 2.7 + 1.1) * 0.5;
-  const o3 = Math.cos(x * 8.1 + y * 6.9 - 0.7) * 0.28;
-  const o4 = Math.sin(x * 14.5 - y * 11.2 + 0.4) * 0.14;
-  return (o1 + o2 + o3 + o4 + 1.92) / 3.84;
-}
-
-function aces(v: number): number {
-  const x = Math.max(0, v);
-  return Math.min(1, (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14));
-}
-
 /**
- * Shared in-memory PBR sphere cache: renders each (variant, resolution bucket)
- * ONCE on demand, then stamps via GPU-composited <img>/canvas with ZERO
- * per-frame CPU raytracing loops. Keeps the entire app locked at 60-120fps.
+ * Tileable 4-octave procedural marbling texture (periodic in X so CSS
+ * background-position scrolling produces seamless, infinite 3D sphere rotation
+ * on the GPU at 60-120fps with zero per-frame JS pixel math!).
  */
-const ORB_CACHE = new Map<string, string>();
+const TEX_CACHE = new Map<OrbVariant, string>();
 
-function getCachedOrbUrl(variant: OrbVariant, res: number): string {
-  const key = `${variant}:${res}`;
-  const hit = ORB_CACHE.get(key);
+function getSeamlessTexture(variant: OrbVariant): string {
+  const hit = TEX_CACHE.get(variant);
   if (hit) return hit;
 
+  const w = 256;
+  const h = 128;
   const canvas = document.createElement("canvas");
-  canvas.width = res;
-  canvas.height = res;
+  canvas.width = w;
+  canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (!ctx) return "";
 
-  const img = ctx.createImageData(res, res);
-  const data = img.data;
+  const img = ctx.createImageData(w, h);
+  const d = img.data;
   const pal = PALETTES[variant];
-  const half = res / 2;
-  const radius = res * 0.46;
-  const eps = 0.04;
-  const bumpStrength = res >= 120 ? 0.46 : 0.28;
+  const TAU = Math.PI * 2;
 
-  const lx = 0.52, ly = -0.38, lz = 0.72;
-  const lLen = Math.hypot(lx, ly, lz);
-  const nlx = lx / lLen, nly = ly / lLen, nlz = lz / lLen;
-  const bx = -0.62, by = 0.58, bz = 0.52;
+  for (let py = 0; py < h; py++) {
+    const v = py / h;
+    const ny = (v - 0.5) * 2;
+    for (let px = 0; px < w; px++) {
+      const a = (px / w) * TAU; // Periodic angle -> seamless horizontal wrap!
+      // Smooth flowing silk/marble domain warp (no harsh checkerboard!)
+      const warpX = Math.sin(a * 2 + v * 3.1) * 0.45 + Math.cos(a * 3 - v * 2.4) * 0.25;
+      const warpY = Math.cos(a * 1 + v * 4.2) * 0.38 + Math.sin(a * 2 + v * 5.0) * 0.2;
 
-  for (let py = 0; py < res; py++) {
-    const dy = py - half;
-    for (let px = 0; px < res; px++) {
-      const dx = px - half;
-      const dist2 = dx * dx + dy * dy;
-      const r2 = radius * radius;
-      const idx = (py * res + px) * 4;
-      if (dist2 > r2) {
-        data[idx + 3] = 0;
-        continue;
-      }
+      const o1 = Math.sin(a * 1 + (v + warpY) * 3.8 + warpX);
+      const o2 = Math.cos(a * 2 - (v + warpX * 0.4) * 6.2) * 0.48;
+      const o3 = Math.sin(a * 3 + (v - warpY * 0.5) * 10.5) * 0.24;
+      const o4 = Math.cos(a * 5 + v * 15.0 + warpX * 2.0) * 0.11;
 
-      const gnx = dx / radius;
-      const gny = dy / radius;
-      const gnz = Math.sqrt(Math.max(0, 1 - gnx * gnx - gny * gny));
+      const n = Math.max(0, Math.min(1, (o1 + o2 + o3 + o4 + 1.83) / 3.66));
+      // Soft S-curve for rich satin obsidian veins + luminous highlights
+      const swirl = n * n * (3 - 2 * n);
+      const vein = Math.pow(Math.max(0, swirl - 0.52) / 0.48, 1.7);
+      const poleFade = 1 - Math.pow(Math.abs(ny), 2.8) * 0.22;
 
-      const lon = Math.atan2(gnx, gnz);
-      const lat = Math.asin(Math.max(-1, Math.min(1, gny)));
+      const r = (pal.base[0] * (1 - swirl) + pal.mid[0] * swirl + (pal.hi[0] - pal.mid[0]) * vein * 0.65) * poleFade;
+      const g = (pal.base[1] * (1 - swirl) + pal.mid[1] * swirl + (pal.hi[1] - pal.mid[1]) * vein * 0.65) * poleFade;
+      const b = (pal.base[2] * (1 - swirl) + pal.mid[2] * swirl + (pal.hi[2] - pal.mid[2]) * vein * 0.65) * poleFade;
 
-      const h0 = fbm(lon * 1.15, lat * 1.85);
-      const hx = fbm((lon + eps) * 1.15, lat * 1.85);
-      const hy = fbm(lon * 1.15, (lat + eps) * 1.85);
-
-      let nx = gnx - (hx - h0) * bumpStrength * 4.0;
-      let ny = gny - (hy - h0) * bumpStrength * 4.0;
-      let nz = gnz;
-      const nLen = Math.hypot(nx, ny, nz) || 1;
-      nx /= nLen;
-      ny /= nLen;
-      nz /= nLen;
-
-      const roughness = 0.16 + (1 - h0) * 0.48;
-      const specPow = 6 + (1 - roughness) * 68;
-      const ao = (0.56 + 0.44 * h0) * (0.72 + 0.28 * gnz);
-
-      const rawNdotL = nx * nlx + ny * nly + nz * nlz;
-      const diff = Math.max(0, rawNdotL);
-      const sssWrap = Math.max(0, (rawNdotL + 0.48) / 1.48);
-      const sssBand = Math.pow(sssWrap, 1.8) * (1 - diff * 0.72) * (0.45 + 0.55 * h0);
-      const bounce = Math.max(0, nx * bx + ny * by + nz * bz) * 0.22;
-
-      const fresnel = Math.pow(1 - gnz, 2.9);
-      const hLen = Math.hypot(nlx, nly, nlz + 1);
-      const spec = Math.pow(Math.max(0, (nx * nlx + ny * nly + nz * (nlz + 1)) / hLen), specPow);
-
-      const rx = -nx * 2 * nz;
-      const ry = -ny * 2 * nz;
-      const sd = Math.hypot((rx - 0.34) * 2.9, (ry + 0.38) * 3.1);
-      const softbox = Math.max(0, 1 - sd) * Math.max(0, 1 - sd) * (1 - roughness * 0.6) * 0.36;
-
-      const swirl = Math.max(0, Math.min(1, h0 * 1.18 - 0.1));
-      const ar = (pal.base[0] * (1 - swirl) + pal.mid[0] * swirl) / 255;
-      const ag = (pal.base[1] * (1 - swirl) + pal.mid[1] * swirl) / 255;
-      const ab = (pal.base[2] * (1 - swirl) + pal.mid[2] * swirl) / 255;
-
-      const hr = pal.hi[0] / 255, hg = pal.hi[1] / 255, hb = pal.hi[2] / 255;
-      const ssr = pal.sss[0] / 255, ssg = pal.sss[1] / 255, ssb = pal.sss[2] / 255;
-      const rr = pal.rim[0] / 255, rg = pal.rim[1] / 255, rb = pal.rim[2] / 255;
-
-      const lit = 0.08 * ao + diff * 1.05 * ao + bounce;
-      const rLin = ar * lit + hr * Math.pow(diff, 1.8) * swirl * 0.65 + ssr * sssBand * 0.62 + rr * fresnel * 0.72 + (spec * 1.15 + softbox);
-      const gLin = ag * lit + hg * Math.pow(diff, 1.8) * swirl * 0.65 + ssg * sssBand * 0.56 + rg * fresnel * 0.70 + (spec * 1.11 + softbox * 0.96);
-      const bLin = ab * lit + hb * Math.pow(diff, 1.8) * swirl * 0.65 + ssb * sssBand * 0.48 + rb * fresnel * 0.68 + (spec * 1.04 + softbox * 0.90);
-
-      const edgeAlpha = Math.max(0, Math.min(1, (radius - Math.sqrt(dist2)) * 1.35));
-      data[idx] = Math.round(aces(rLin) * 255);
-      data[idx + 1] = Math.round(aces(gLin) * 255);
-      data[idx + 2] = Math.round(aces(bLin) * 255);
-      data[idx + 3] = Math.round(edgeAlpha * 255);
+      const i = (py * w + px) * 4;
+      d[i] = Math.min(255, Math.max(0, Math.round(r)));
+      d[i + 1] = Math.min(255, Math.max(0, Math.round(g)));
+      d[i + 2] = Math.min(255, Math.max(0, Math.round(b)));
+      d[i + 3] = 255;
     }
   }
   ctx.putImageData(img, 0, 0);
   const url = canvas.toDataURL("image/png");
-  ORB_CACHE.set(key, url);
+  TEX_CACHE.set(variant, url);
   return url;
 }
 
@@ -188,31 +128,42 @@ export const Orb3D: React.FC<Props> = React.memo(
   ({
     variant,
     size = 160,
+    speed = 1,
     interactive = true,
     shadow = false,
     className = "",
   }) => {
-    const [src, setSrc] = useState<string>("");
+    const [tex, setTex] = useState<string>("");
     const wrapRef = useRef<HTMLDivElement | null>(null);
+    const shineRef = useRef<HTMLDivElement | null>(null);
+    const pal = PALETTES[variant];
 
     useEffect(() => {
-      // 2 clean resolution buckets keep memory tiny and crisp on Retina
-      const bucket = size <= 64 ? 88 : 224;
-      setSrc(getCachedOrbUrl(variant, bucket));
-    }, [variant, size]);
+      setTex(getSeamlessTexture(variant));
+    }, [variant]);
 
     const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-      if (!interactive || !wrapRef.current) return;
+      if (!interactive || !wrapRef.current || !shineRef.current) return;
       const rect = e.currentTarget.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width - 0.5) * 14;
-      const y = ((e.clientY - rect.top) / rect.height - 0.5) * -14;
-      wrapRef.current.style.transform = `perspective(420px) rotateY(${x.toFixed(1)}deg) rotateX(${y.toFixed(1)}deg) scale(1.03)`;
+      const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      const rx = (py - 0.5) * -18;
+      const ry = (px - 0.5) * 18;
+      const sx = (px * 100).toFixed(1);
+      const sy = (py * 100).toFixed(1);
+
+      wrapRef.current.style.transform = `perspective(420px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) scale(1.045)`;
+      shineRef.current.style.opacity = "1";
+      shineRef.current.style.background = `radial-gradient(circle at ${sx}% ${sy}%, rgba(255,252,244,0.68) 0%, ${pal.rim} 18%, rgba(255,255,255,0.06) 44%, transparent 66%)`;
     };
 
     const handleLeave = () => {
-      if (!interactive || !wrapRef.current) return;
-      wrapRef.current.style.transform = "perspective(420px) rotateY(0deg) rotateX(0deg) scale(1)";
+      if (!interactive || !wrapRef.current || !shineRef.current) return;
+      wrapRef.current.style.transform = "perspective(420px) rotateX(0deg) rotateY(0deg) scale(1)";
+      shineRef.current.style.opacity = "0";
     };
+
+    const spinSeconds = Math.max(8, Math.round(18 / Math.max(0.3, speed)));
 
     return (
       <div
@@ -225,20 +176,56 @@ export const Orb3D: React.FC<Props> = React.memo(
           display: "inline-grid",
           placeItems: "center",
           borderRadius: "50%",
-          boxShadow: size >= 64 ? `0 0 ${Math.round(size * 0.28)}px ${PALETTES[variant].glow}` : undefined,
-          transition: interactive ? "transform 0.28s cubic-bezier(0.16, 1, 0.3, 1)" : undefined,
+          transition: interactive ? "transform 0.24s cubic-bezier(0.16, 1, 0.3, 1)" : undefined,
         }}
         onMouseMove={handleMove}
         onMouseLeave={handleLeave}
       >
-        {src && (
-          <img
-            src={src}
-            alt=""
-            draggable={false}
-            style={{ width: size, height: size, display: "block", borderRadius: "50%" }}
+        {/* Full-bleed spherical shell — ZERO dark gap ring! */}
+        <div
+          className="orb3d-sphere"
+          style={{
+            width: size,
+            height: size,
+            borderRadius: "50%",
+            position: "relative",
+            overflow: "hidden",
+            boxShadow:
+              size >= 60
+                ? `0 0 ${Math.round(size * 0.24)}px ${pal.glow}, 0 12px 28px rgba(0,0,0,0.48)`
+                : `0 0 ${Math.round(size * 0.22)}px ${pal.glow}`,
+          }}
+        >
+          {/* Seamless GPU-composited rotating surface strip (exact 1-period translate3d loop) */}
+          <div
+            className="orb3d-tex"
+            style={{
+              backgroundImage: tex ? `url(${tex})` : undefined,
+              animationDuration: `${spinSeconds}s`,
+            }}
           />
-        )}
+
+          {/* Fixed studio 3D lighting: key light + deep crescent AO + grazing Fresnel rim */}
+          <div
+            className="orb3d-lighting"
+            style={{
+              background: `
+                radial-gradient(circle at 30% 24%, rgba(255,250,242,0.52) 0%, rgba(255,246,232,0.14) 22%, transparent 48%),
+                radial-gradient(circle at 68% 72%, ${pal.shadow} 0%, rgba(0,0,0,0.42) 38%, transparent 66%)
+              `,
+              boxShadow: `
+                inset -${Math.round(size * 0.14)}px -${Math.round(size * 0.16)}px ${Math.round(size * 0.26)}px rgba(0,0,0,0.72),
+                inset ${Math.round(size * 0.06)}px ${Math.round(size * 0.06)}px ${Math.round(size * 0.14)}px ${pal.rim}
+              `,
+            }}
+          />
+
+          {/* Cursor-tracking specular glass spotlight (lights up right under mouse!) */}
+          {interactive && (
+            <div ref={shineRef} className="orb3d-cursor-shine" />
+          )}
+        </div>
+
         {shadow && (
           <span
             aria-hidden="true"
