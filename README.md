@@ -90,22 +90,39 @@ If you hired strangers online to fix your company code, you'd **check their ID**
   </tr>
 </table>
 
-<details>
-<summary><b>More Screenshots — Dedicated Agent Subpages (Sentinel 1 &amp; Veritas 1)</b></summary>
-<br />
+## Dedicated Agent Subpages (All 5 Profiles Live)
+
 <table>
   <tr>
-    <td width="50%" align="center">
-      <b>Sentinel 1 · Security Analyst (Read-Only)</b><br />
-      <img src="docs/screenshots/06-sentinel.jpg" alt="Sentinel 1 Agent Page" width="100%" />
+    <td width="33%" align="center">
+      <b>Nexus 1 · The Manager</b><br />
+      <img src="docs/screenshots/08-nexus.jpg" alt="Nexus 1 Agent Page" width="100%" /><br />
+      <sub>Auto-discovers best trusted specialists &amp; signs scoped handoffs</sub>
     </td>
-    <td width="50%" align="center">
-      <b>Veritas 1 · Independent QA Verifier</b><br />
-      <img src="docs/screenshots/07-veritas.jpg" alt="Veritas 1 Agent Page" width="100%" />
+    <td width="33%" align="center">
+      <b>Sentinel 1 · The Inspector</b><br />
+      <img src="docs/screenshots/06-sentinel.jpg" alt="Sentinel 1 Agent Page" width="100%" /><br />
+      <sub>Read-only Python AST scanner (OWASP CWE + Bandit)</sub>
+    </td>
+    <td width="33%" align="center">
+      <b>Forge 1 · The Fixer</b><br />
+      <img src="docs/screenshots/09-forge.jpg" alt="Forge 1 Agent Page" width="100%" /><br />
+      <sub>Generates minimal safe patches, diffs &amp; test checklists</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" colspan="1">
+      <b>Veritas 1 · The Referee</b><br />
+      <img src="docs/screenshots/07-veritas.jpg" alt="Veritas 1 Agent Page" width="100%" /><br />
+      <sub>Independently tests 4 AST checks &amp; signs CompletionReceipts</sub>
+    </td>
+    <td width="50%" align="center" colspan="2">
+      <b>RedTeam X · Crash-Test Lab</b><br />
+      <img src="docs/screenshots/10-redteam.jpg" alt="RedTeam X Agent Page" width="100%" /><br />
+      <sub>Live stress-tests for spoofed IDs, 26 fake reviews &amp; broken work</sub>
     </td>
   </tr>
 </table>
-</details>
 
 ---
 
