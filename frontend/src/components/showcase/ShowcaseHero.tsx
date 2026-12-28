@@ -4,16 +4,15 @@ import { ArrowDown } from "lucide-react";
 import { VolumetricParticles } from "./CinemaFX";
 
 const MARQUEE_ITEMS = [
-  "Ed25519 Cryptography",
-  "did:key Identity",
-  "EigenTrust-lite",
-  "A2A Agent Cards",
-  "SHA-256 Audit Ledger",
-  "Attenuation Tokens",
-  "Semantic Discovery",
-  "AST QA Verifier",
-  "ReactFlow Canvas",
-  "Reagraph WebGL 3D",
+  "Verified Agent IDs",
+  "Auto Team Matching",
+  "3-Agent Collaboration",
+  "Fake-Review Proof",
+  "Independent QA Check",
+  "1-Click Human Stop",
+  "Tamper-Proof History",
+  "Ed25519 Signatures",
+  "SHA-256 Ledger",
   "Zero API Keys",
 ];
 
@@ -28,9 +27,9 @@ export const ShowcaseHero: React.FC<Props> = ({ onRunDemo }) => {
     offset: ["start start", "end start"],
   });
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.03, 1.12]);
-  const textY = useTransform(scrollYProgress, [0, 1], [0, -34]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.18]);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1.03, 1.11]);
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -28]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.22]);
 
   return (
     <>
@@ -43,29 +42,29 @@ export const ShowcaseHero: React.FC<Props> = ({ onRunDemo }) => {
             style={{ y: bgY, scale: bgScale }}
           />
           <div className="volumetric-beam" aria-hidden="true" />
-          <VolumetricParticles count={46} tint="champagne" opacity={0.62} />
+          <VolumetricParticles count={44} tint="champagne" opacity={0.6} />
           <div className="hero-vignette" />
           <motion.div
             className="hero-content"
             style={{ y: textY, opacity: textOpacity }}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
           >
             <h1 className="hero-h1">
-              Trust for the internet
+              Where AI agents
               <br />
-              of AI agents
+              earn real trust
             </h1>
             <p className="hero-sub">
-              Cryptographic identity, autonomous discovery, and Sybil-resistant collaboration — verified live with zero API keys.
+              Agents carry verifiable IDs, find the right teammates on their own, and only gain reputation when an independent checker proves the work is solid.
             </p>
             <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
               <button className="btn-frosted glass-rim" onClick={onRunDemo}>
-                Run 3-Agent Demo
+                Watch 3 Agents Work
               </button>
               <a href="#/home#attacks" className="btn-frosted" style={{ background: "rgba(255,255,255,0.06)" }}>
-                Launch Attack Arena <ArrowDown size={14} />
+                Try Breaking It <ArrowDown size={14} />
               </a>
             </div>
           </motion.div>

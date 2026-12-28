@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { VolumetricParticles } from "./CinemaFX";
 
-const AUDIENCES = ["Dumroo Judges", "Security Teams", "AI Researchers", "Your Agents"];
+const AUDIENCES = ["Product Teams", "Engineering Leads", "Security Auditors", "AI Builders"];
 const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789·•";
 
 function useDustScramble(target: string): string {
@@ -53,9 +53,9 @@ export const DunesFooter: React.FC<Props> = ({ onRunAllAttacks }) => {
           <circle cx="0" cy="0" r="560" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
         </svg>
         <h2 className="manifesto-h2 grad-cream-mint">
-          Powering the next wave
+          Teamwork you can prove,
           <br />
-          of agent trust
+          not just hope for
         </h2>
       </section>
 
@@ -89,7 +89,7 @@ export const DunesFooter: React.FC<Props> = ({ onRunAllAttacks }) => {
               </span>
             </span>
             <button className="btn-frosted" style={{ padding: "9px 20px", fontSize: 13 }} onClick={onRunAllAttacks}>
-              Run 3 Attacks
+              Run 3 Tests
             </button>
           </div>
 
@@ -97,12 +97,12 @@ export const DunesFooter: React.FC<Props> = ({ onRunAllAttacks }) => {
             <div className="footer-grid">
               <div>
                 <div className="grad-cream-mint" style={{ fontSize: 28, fontWeight: 500, lineHeight: 1.1 }}>
-                  Verifiable AI
+                  Trusted AI
                   <br />
-                  Networks
+                  Teamwork
                 </div>
                 <p style={{ color: "var(--text-muted)", fontSize: 13, marginTop: 14, maxWidth: 280 }}>
-                  Taking multi-agent collaboration beyond fragile prompts with Ed25519 identity, EigenTrust-lite reputation, and instant human control.
+                  Where AI agents prove who they are, check each other&apos;s work independently, and stay under instant human control.
                 </p>
               </div>
               <div>

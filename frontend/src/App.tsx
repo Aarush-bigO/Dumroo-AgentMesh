@@ -334,21 +334,37 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* ROUTE 1: Dedicated 3D Agent Showcase Subpage */}
-      {activeAgentRouteId && (
-        <AgentDetailPage
-          agentId={activeAgentRouteId}
-          agent={state.agents.find((a) => a.agent_id === activeAgentRouteId)}
-          onBack={() => navigate("#/home#agents")}
-          onPrimaryAction={handleAgentPageAction}
-          onControl={handleAgentControl}
-          onRunAllAttacks={handleRunAllAttacks}
-        />
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        {/* ROUTE 1: Dedicated 3D Agent Showcase Subpage */}
+        {activeAgentRouteId && (
+          <motion.div
+            key={`route-agent-${activeAgentRouteId}`}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <AgentDetailPage
+              agentId={activeAgentRouteId}
+              agent={state.agents.find((a) => a.agent_id === activeAgentRouteId)}
+              onBack={() => navigate("#/home#agents")}
+              onPrimaryAction={handleAgentPageAction}
+              onControl={handleAgentControl}
+              onRunAllAttacks={handleRunAllAttacks}
+            />
+          </motion.div>
+        )}
 
-      {/* ROUTE 2: Dedicated Developer & Judge Live Console (all backend internals live cleanly here!) */}
-      {route === "console" && (
-        <div className="console-shell">
+        {/* ROUTE 2: Dedicated Developer & Judge Live Console */}
+        {route === "console" && (
+          <motion.div
+            key="route-console"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            className="console-shell"
+          >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 16, flexWrap: "wrap", marginBottom: 24 }}>
             <div>
               <button className="btn btn-sm" onClick={() => navigate("#/home")} style={{ marginBottom: 12 }}>
@@ -466,21 +482,28 @@ export function App() {
           </div>
 
           <AuditLedger agents={state.agents} audit={state.audit} integrity={state.audit_integrity} onVerify={handleVerify} onTamper={handleTamper} onSubmitReview={handleSubmitReview} />
-        </div>
-      )}
+          </motion.div>
+        )}
 
-      {/* ROUTE 3: Flagship AgentMesh Showcase Homepage */}
-      {route === "home" && (
-        <>
-          <ShowcaseHero onRunDemo={handleRunTask} />
-          <PillarsShowcase state={state} />
-          <ComparisonBento />
-          <AgentsBento agents={state.agents} onOpenAgentPage={(id) => navigate(`#/agents/${id}`)} />
-          <OrchestrationCanvas onOpenConsole={() => navigate("#/console")} onRunTask={handleRunTask} />
-          <AttacksAccordion attacks={state.attacks} onRunAttack={handleRunAttack} onRunAll={handleRunAllAttacks} busy={busyAttack} />
-          <DunesFooter onRunAllAttacks={handleRunAllAttacks} />
-        </>
-      )}
+        {/* ROUTE 3: Flagship AgentMesh Showcase Homepage */}
+        {route === "home" && (
+          <motion.div
+            key="route-home"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <ShowcaseHero onRunDemo={handleRunTask} />
+            <PillarsShowcase state={state} />
+            <ComparisonBento />
+            <AgentsBento agents={state.agents} onOpenAgentPage={(id) => navigate(`#/agents/${id}`)} />
+            <OrchestrationCanvas onOpenConsole={() => navigate("#/console")} onRunTask={handleRunTask} />
+            <AttacksAccordion attacks={state.attacks} onRunAttack={handleRunAttack} onRunAll={handleRunAllAttacks} busy={busyAttack} />
+            <DunesFooter onRunAllAttacks={handleRunAllAttacks} />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

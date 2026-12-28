@@ -10,14 +10,14 @@ interface Props {
 const PILLARS = [
   {
     id: "identity",
-    tab: "Identity & Discovery",
-    headline: "Prove who every agent is before a single handoff",
-    copy: "Every agent carries a self-signed Ed25519 did:key card with owner, capabilities, and strict permission scopes. The Coordinator discovers partners autonomously using exact capability matching and natural-language semantic search.",
+    tab: "Verified Passports",
+    headline: "Every agent carries an unforgeable digital ID",
+    copy: "Before any agent joins a task, the network checks who built it, what skills it has, and exactly what it is allowed to touch. Impostors and replayed messages get stopped at the door.",
     m1Val: "< 1ms",
-    m1Lbl: "Ed25519 verify time",
-    m2Val: "2 engines",
-    m2Lbl: "Exact + Semantic match",
-    cta: "Inspect Network",
+    m1Lbl: "Ed25519 ID check",
+    m2Val: "Auto",
+    m2Lbl: "Smart partner match",
+    cta: "Inspect Agents",
     href: "#/console",
     icon: Fingerprint,
     accent: "#f3ebbf",
@@ -27,13 +27,13 @@ const PILLARS = [
   {
     id: "teamwork",
     tab: "3-Agent Teamwork",
-    headline: "Real collaboration verified by independent ground truth",
-    copy: "Sentinel scans Python AST for critical vulnerabilities, Forge proposes minimal patches removing unsafe calls, and Veritas independently re-parses and scores the result before signing a CompletionReceipt.",
+    headline: "Three specialists. One verified code fix.",
+    copy: "Sentinel scans Python code for security holes, Forge writes a clean fix, and Veritas tests the result independently — nobody earns credit just for saying 'all done!'",
     m1Val: "3 agents",
-    m1Lbl: "Real AST audit pipeline",
-    m2Val: "100%",
-    m2Lbl: "Deterministic QA checks",
-    cta: "Run Live Task",
+    m1Lbl: "Working as one team",
+    m2Val: "4 gates",
+    m2Lbl: "Independent QA check",
+    cta: "Try Live Task",
     href: "#/console",
     icon: Network,
     accent: "#e8c6b8",
@@ -42,14 +42,14 @@ const PILLARS = [
   },
   {
     id: "trust",
-    tab: "Sybil-Proof Trust",
-    headline: "Hard to cheat. Instant to slash. Always stoppable.",
-    copy: "EigenTrust-lite anchors global trust to verified seed nodes and rejects unverified or forged reviews with weight 0. Bad work triggers automatic slashing and quarantine — and humans hold an instant kill-switch at any moment.",
-    m1Val: "0.0000",
-    m1Lbl: "Sybil ring EigenTrust",
-    m2Val: "SHA-256",
-    m2Lbl: "Tamper-evident ledger",
-    cta: "Test 3 Attacks",
+    tab: "Cheat-Proof Ratings",
+    headline: "Fake 5-star bot reviews count for zero",
+    copy: "Even if 26 fake accounts spam 5-star reviews for each other, their real trust stays at 0.00. Sloppy work lowers an agent's score automatically — and humans can stop everything in one click.",
+    m1Val: "0.00",
+    m1Lbl: "Fake bot-ring score",
+    m2Val: "1-Click",
+    m2Lbl: "Human emergency stop",
+    cta: "Run 3 Stress Tests",
     href: "#/home#attacks",
     icon: ShieldCheck,
     accent: "#bcd4cb",
@@ -61,8 +61,8 @@ const PILLARS = [
 export const PillarsShowcase: React.FC<Props> = ({ state }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [segProgress, setSegProgress] = useState(38);
-  const [manualOverride, setManualOverride] = useState(false);
+  const [segProgress, setSegProgress] = useState(36);
+  const clickLockUntilRef = useRef<number>(0);
 
   const { scrollYProgress } = useScroll({
     target: trackRef,
@@ -70,22 +70,24 @@ export const PillarsShowcase: React.FC<Props> = ({ state }) => {
   });
 
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    if (manualOverride && latest > 0.02 && latest < 0.98) {
-      setManualOverride(false);
-    }
+    if (Date.now() < clickLockUntilRef.current) return;
     if (latest <= 0.01) {
-      if (!manualOverride) {
-        setActiveIdx(0);
-        setSegProgress(12);
-      }
+      setActiveIdx(0);
+      setSegProgress(24);
       return;
     }
     const scaled = Math.min(2.999, Math.max(0, latest * 3));
     const idx = Math.floor(scaled);
     const pct = Math.round((scaled - idx) * 100);
     setActiveIdx(idx);
-    setSegProgress(Math.max(8, pct));
+    setSegProgress(Math.max(12, pct));
   });
+
+  const handleSelectTab = (idx: number) => {
+    clickLockUntilRef.current = Date.now() + 900;
+    setActiveIdx(idx);
+    setSegProgress(100);
+  };
 
   const current = PILLARS[activeIdx];
   const Icon = current.icon;
@@ -96,10 +98,10 @@ export const PillarsShowcase: React.FC<Props> = ({ state }) => {
     <section id="pillars" ref={trackRef} className="pillars-scroll-track">
       <div className="pillars-sticky-stage">
         <div className="band" style={{ paddingTop: 0 }}>
-          <div className="band-center" style={{ marginBottom: 24 }}>
-            <h2 className="band-h2 grad-blush">Cryptographic trust primitives</h2>
+          <div className="band-center" style={{ marginBottom: 26 }}>
+            <h2 className="band-h2 grad-blush">How trust works here</h2>
             <p className="band-sub">
-              Three enforceable layers built into code — scroll to scrub through every layer.
+              Three simple rules enforced by real cryptography — never left to blind faith.
             </p>
           </div>
 
@@ -109,11 +111,7 @@ export const PillarsShowcase: React.FC<Props> = ({ state }) => {
                 key={p.id}
                 type="button"
                 className={`story-tab ${idx === activeIdx ? "active" : ""}`}
-                onClick={() => {
-                  setManualOverride(true);
-                  setActiveIdx(idx);
-                  setSegProgress(100);
-                }}
+                onClick={() => handleSelectTab(idx)}
               >
                 <div className="story-progress">
                   <div
@@ -133,26 +131,31 @@ export const PillarsShowcase: React.FC<Props> = ({ state }) => {
             ))}
           </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={current.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="showcase-plate glass-rim"
-              style={{ background: current.atmosphere }}
-            >
-              <div>
+          {/* Stationary outer shell prevents height jump or blank flicker on tab switch */}
+          <div
+            className="showcase-plate glass-rim"
+            style={{
+              background: current.atmosphere,
+              transition: "background 0.65s cubic-bezier(0.16, 1, 0.3, 1)",
+            }}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`left-${current.id}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              >
                 <div style={{ display: "inline-flex", alignItems: "center", gap: 8, marginBottom: 16 }}>
                   <span className="pill" style={{ color: current.accent, borderColor: "rgba(255,255,255,0.18)" }}>
                     <Icon size={12} /> {current.tab.toUpperCase()}
                   </span>
                 </div>
-                <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "clamp(1.6rem, 2.6vw, 2.25rem)", fontWeight: 500, lineHeight: 1.12, color: "#f8f5ee" }}>
+                <h3 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "clamp(1.6rem, 2.5vw, 2.2rem)", fontWeight: 500, lineHeight: 1.14, color: "#f8f5ee" }}>
                   {current.headline}
                 </h3>
-                <p style={{ margin: "16px 0 0", color: "var(--text-muted)", fontSize: 14.5, lineHeight: 1.6 }}>
+                <p style={{ margin: "16px 0 0", color: "var(--text-muted)", fontSize: 14.5, lineHeight: 1.62 }}>
                   {current.copy}
                 </p>
                 <div className="showcase-metrics">
@@ -168,85 +171,94 @@ export const PillarsShowcase: React.FC<Props> = ({ state }) => {
                 <a href={current.href} className="btn-white">
                   {current.cta} <ArrowUpRight size={14} />
                 </a>
-              </div>
+              </motion.div>
+            </AnimatePresence>
 
-              {/* Right live interactive telemetry visual */}
-              <div className="glass-rim" style={{ borderRadius: 20, background: "rgba(10,9,8,0.78)", border: "1px solid rgba(255,255,255,0.12)", padding: 24 }}>
-                <div className="mono dim" style={{ fontSize: 10.5, letterSpacing: "0.08em", marginBottom: 14 }}>
-                  LIVE NETWORK SNAPSHOT · {current.tab.toUpperCase()}
-                </div>
-                {current.id === "identity" && (
-                  <div className="stack" style={{ gap: 10 }}>
-                    <div className="metric-box">
-                      <div className="metric-label">Sample Signed Agent Card</div>
-                      <div className="mono" style={{ fontSize: 11, color: "#f3ebbf", marginTop: 4, wordBreak: "break-all" }}>
-                        {sentinel?.did || "did:key:ed25519_..."}
-                      </div>
-                    </div>
-                    <div className="kv-grid">
-                      <div className="metric-box">
-                        <div className="metric-label">Honest Active</div>
-                        <div className="metric-val">{state.agents.filter((a) => !a.is_adversary && a.status === "ACTIVE").length}</div>
-                      </div>
-                      <div className="metric-box">
-                        <div className="metric-label">Scope Guard</div>
-                        <div className="metric-val" style={{ color: "#bcd4cb", fontSize: 13 }}>⊆ Attenuated</div>
-                      </div>
-                    </div>
+            <div className="glass-rim" style={{ borderRadius: 20, background: "rgba(10,9,8,0.78)", border: "1px solid rgba(255,255,255,0.12)", padding: 24, minHeight: 212, display: "flex", flexDirection: "column", justifyContent: "center" }}>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={`right-${current.id}`}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <div className="mono dim" style={{ fontSize: 10.5, letterSpacing: "0.08em", marginBottom: 14 }}>
+                    LIVE PROOF · {current.tab.toUpperCase()}
                   </div>
-                )}
-                {current.id === "teamwork" && (
-                  <div className="stack" style={{ gap: 10 }}>
-                    <div className="metric-box" style={{ borderColor: "rgba(232,198,184,0.28)" }}>
-                      <div className="metric-label">Autonomous Pipeline</div>
-                      <div className="mono" style={{ fontSize: 12, color: "#f3ebbf", marginTop: 5 }}>
-                        sentinel-sec → forge-patch → veritas-qa
-                      </div>
-                    </div>
-                    <div className="kv-grid">
+                  {current.id === "identity" && (
+                    <div className="stack" style={{ gap: 10 }}>
                       <div className="metric-box">
-                        <div className="metric-label">Tasks Logged</div>
-                        <div className="metric-val">{state.tasks.length}</div>
+                        <div className="metric-label">Cryptographic Agent ID</div>
+                        <div className="mono" style={{ fontSize: 11, color: "#f3ebbf", marginTop: 4, wordBreak: "break-all" }}>
+                          {sentinel?.did || "did:key:ed25519_..."}
+                        </div>
                       </div>
-                      <div className="metric-box">
-                        <div className="metric-label">Signed Receipts</div>
-                        <div className="metric-val" style={{ color: "#f3ebbf" }}>{state.receipts.length}</div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-                {current.id === "trust" && (
-                  <div className="stack" style={{ gap: 14 }}>
-                    <div>
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5 }}>
-                        <span className="muted">Unverified average</span>
-                        <span className="mono" style={{ color: "#d4b2a7", fontWeight: 600 }}>
-                          {(sybil?.naive_avg_rating ?? 5.0).toFixed(2)} / 5.00
-                        </span>
-                      </div>
-                      <div className="bar-track" style={{ marginTop: 6 }}>
-                        <div className="bar-fill quiet-bar-bad" style={{ width: "100%" }} />
+                      <div className="kv-grid">
+                        <div className="metric-box">
+                          <div className="metric-label">Trusted Specialists</div>
+                          <div className="metric-val">{state.agents.filter((a) => !a.is_adversary && a.status === "ACTIVE").length}</div>
+                        </div>
+                        <div className="metric-box">
+                          <div className="metric-label">Access Rule</div>
+                          <div className="metric-val" style={{ color: "#bcd4cb", fontSize: 13 }}>Least-Privilege</div>
+                        </div>
                       </div>
                     </div>
-                    <div>
-                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5 }}>
-                        <span className="muted">AgentMesh verified trust</span>
-                        <span className="mono" style={{ color: "#f3ebbf", fontWeight: 600 }}>
-                          {(sybil?.eigentrust_score ?? 0).toFixed(4)}
-                        </span>
+                  )}
+                  {current.id === "teamwork" && (
+                    <div className="stack" style={{ gap: 10 }}>
+                      <div className="metric-box" style={{ borderColor: "rgba(232,198,184,0.28)" }}>
+                        <div className="metric-label">Live 3-Step Handoff</div>
+                        <div className="mono" style={{ fontSize: 12, color: "#f3ebbf", marginTop: 5 }}>
+                          Sentinel (Scan) → Forge (Fix) → Veritas (Test)
+                        </div>
                       </div>
-                      <div className="bar-track" style={{ marginTop: 6 }}>
-                        <div className="bar-fill quiet-bar-good" style={{ width: "2%" }} />
+                      <div className="kv-grid">
+                        <div className="metric-box">
+                          <div className="metric-label">Completed Runs</div>
+                          <div className="metric-val">{state.tasks.length}</div>
+                        </div>
+                        <div className="metric-box">
+                          <div className="metric-label">Verified Receipts</div>
+                          <div className="metric-val" style={{ color: "#f3ebbf" }}>{state.receipts.length}</div>
+                        </div>
                       </div>
                     </div>
-                    <div className="mono dim" style={{ fontSize: 11 }}>
-                      {state.audit_integrity.valid ? `Verified log · ${state.audit_integrity.total_entries} records` : "Tamper detected"}
+                  )}
+                  {current.id === "trust" && (
+                    <div className="stack" style={{ gap: 14 }}>
+                      <div>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5 }}>
+                          <span className="muted">Ordinary star average (tricked by 26 bots)</span>
+                          <span className="mono" style={{ color: "#d4b2a7", fontWeight: 600 }}>
+                            {(sybil?.naive_avg_rating ?? 5.0).toFixed(2)} / 5.00
+                          </span>
+                        </div>
+                        <div className="bar-track" style={{ marginTop: 6 }}>
+                          <div className="bar-fill quiet-bar-bad" style={{ width: "100%" }} />
+                        </div>
+                      </div>
+                      <div>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5 }}>
+                          <span className="muted">AgentMesh verified score</span>
+                          <span className="mono" style={{ color: "#f3ebbf", fontWeight: 600 }}>
+                            {(sybil?.eigentrust_score ?? 0).toFixed(4)}
+                          </span>
+                        </div>
+                        <div className="bar-track" style={{ marginTop: 6 }}>
+                          <div className="bar-fill quiet-bar-good" style={{ width: "2%" }} />
+                        </div>
+                      </div>
+                      <div className="mono dim" style={{ fontSize: 11 }}>
+                        {state.audit_integrity.valid ? `Tamper-proof history · ${state.audit_integrity.total_entries} signed entries` : "History altered — flagged immediately"}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-          </AnimatePresence>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
       </div>
     </section>

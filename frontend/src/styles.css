@@ -1465,13 +1465,21 @@ th { position: sticky; top: 0; z-index: 5; background: #141312; color: var(--tex
   color: #f6cfa0 !important;
 }
 
-/* Right-edge horizontal text fade mask on collapsed accordion cards */
-.acc-card:not(.active) h3,
-.acc-card:not(.active) p {
-  -webkit-mask-image: linear-gradient(90deg, #000 52%, transparent 98%);
-  mask-image: linear-gradient(90deg, #000 52%, transparent 98%);
-  white-space: nowrap;
-  overflow: hidden;
+/* Clean multi-line wrap on collapsed accordion cards (no awkward single-line cutoff) */
+.acc-card-h3 {
+  margin: 14px 0 8px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 500;
+  color: #fff;
+  line-height: 1.2;
+}
+.acc-card-p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+  min-height: 42px;
 }
 
 /* Compact single-viewport fit for Orchestration Canvas */

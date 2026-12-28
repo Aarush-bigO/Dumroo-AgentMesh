@@ -339,7 +339,9 @@
 .agent-hero-expand-track {
   position: relative;
   min-height: 185vh;
-  padding: 12px 16px 0;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 12px 24px 0;
 }
 
 .agent-hero-sticky-stage {
@@ -432,6 +434,106 @@
   color: #ffffff !important;
 }
 
+/* ======================================================================
+   Unified Editorial Vertical Alignment Grid & Silky Feature-Switch Motion
+   ====================================================================== */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Lock every gallery plate onto the exact same 1380px vertical rails */
+.hero-wrap,
+.band,
+.footer-wrap {
+  max-width: 1380px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 24px !important;
+  padding-right: 24px !important;
+}
+.hero-wrap {
+  padding-top: 12px !important;
+}
+.footer-wrap {
+  padding-top: 72px !important;
+  padding-bottom: 28px !important;
+}
+
+/* Smooth equal-height 3-card accordion without height jump */
+.accordion-row {
+  align-items: stretch;
+}
+.acc-card {
+  min-height: 510px;
+  transition:
+    flex 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.28s ease,
+    background-color 0.35s ease,
+    opacity 0.28s ease !important;
+}
+.acc-art-wrap,
+.acc-art-active {
+  height: 174px !important;
+}
+
+/* Mathematically Flush 5-Column Orchestration Grid */
+.orch-grid-aligned {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr) 58px minmax(0, 1.08fr);
+  gap: 0;
+  align-items: center;
+}
+.orch-inline-wire {
+  width: 58px;
+  height: 280px;
+  display: block;
+}
+.orch-node {
+  transition: border-color 0.24s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease;
+}
+.orch-node-selected {
+  border-color: rgba(243, 235, 191, 0.44) !important;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(243, 235, 191, 0.16);
+}
+@media (max-width: 1040px) {
+  .orch-grid-aligned {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .orch-inline-wire {
+    display: none;
+  }
+}
+
+/* Spring sliding frosted background on How It Works 01/02/03 tabs */
+.science-tab-xl {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+.science-tab-xl.active {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+.sci-sliding-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.085);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: 1;
+}
+.science-diagram {
+  min-height: 256px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+}
+
 @media (max-width: 900px) {
   .agent-hero-expand-track,
   .science-scroll-track {
@@ -449,6 +551,8 @@
     flex-direction: column;
   }
   .capsule-callout-left {
+    position: relative !important;
+    left: auto !important;
     opacity: 1 !important;
     transform: none !important;
     text-align: center;

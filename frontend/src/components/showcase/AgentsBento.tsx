@@ -10,12 +10,42 @@ interface Props {
   onOpenAgentPage: (agentId: string) => void;
 }
 
-const CARDS: Array<{ id: string; title: string; orb: OrbVariant; fallback: string }> = [
-  { id: "nexus-coord", title: "Nexus 1.0", orb: "pearl", fallback: "Trust anchor coordinating autonomous discovery, Ed25519 handoffs, and capability-scoped token delegation." },
-  { id: "sentinel-sec", title: "Sentinel 1.0", orb: "eclipse", fallback: "Static & AST security analyst detecting arbitrary execution, deserialization, SQL injection, and leaked secrets." },
-  { id: "forge-patch", title: "Forge 1.0", orb: "iris", fallback: "Remediation architect transforming cited security findings into minimal, clean Python patches with checklists." },
-  { id: "veritas-qa", title: "Veritas 1.0", orb: "sage", fallback: "Independent QA trust anchor verifying ground truth before signing cryptographic CompletionReceipts." },
-  { id: "mallory-rogue", title: "RedTeam Lab", orb: "crimson", fallback: "Adversarial sandbox running live impersonation, Sybil review rings, and deceptive bad-work attacks." },
+const CARDS: Array<{ id: string; title: string; role: string; orb: OrbVariant; blurb: string }> = [
+  {
+    id: "nexus-coord",
+    title: "Nexus 1",
+    role: "Team Coordinator",
+    orb: "pearl",
+    blurb: "Reads the job, automatically picks the best-trusted teammates, and hands each one only the permissions it needs.",
+  },
+  {
+    id: "sentinel-sec",
+    title: "Sentinel 1",
+    role: "Security Spotter",
+    orb: "eclipse",
+    blurb: "Inspects Python code line by line to catch dangerous commands, SQL leaks, and exposed passwords.",
+  },
+  {
+    id: "forge-patch",
+    title: "Forge 1",
+    role: "Code Fixer",
+    orb: "iris",
+    blurb: "Turns Sentinel's bug report into a clean, minimal code fix — with a clear checklist of what changed.",
+  },
+  {
+    id: "veritas-qa",
+    title: "Veritas 1",
+    role: "Independent Tester",
+    orb: "sage",
+    blurb: "Tests every fix independently before signing a work receipt — so nobody gets rewarded for empty promises.",
+  },
+  {
+    id: "mallory-rogue",
+    title: "RedTeam X",
+    role: "Stress-Test Lab",
+    orb: "crimson",
+    blurb: "Runs live fake-ID, bot-review, and sloppy-work attacks so anyone can watch the defenses hold up in real time.",
+  },
 ];
 
 export const AgentsBento: React.FC<Props> = ({ agents, onOpenAgentPage }) => {
@@ -23,10 +53,10 @@ export const AgentsBento: React.FC<Props> = ({ agents, onOpenAgentPage }) => {
     <motion.section
       id="agents"
       className="band"
-      initial={{ opacity: 0, y: 26 }}
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.14 }}
-      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
     >
       <div className="models-plate glass-rim">
         <img src="/assets/models-streaks.jpg" alt="" className="models-bg-img" />
@@ -34,15 +64,15 @@ export const AgentsBento: React.FC<Props> = ({ agents, onOpenAgentPage }) => {
         <VolumetricParticles count={30} tint="bronze" opacity={0.5} />
         <div className="models-scrim" />
 
-        <div style={{ position: "relative", zIndex: 2, maxWidth: 680 }}>
+        <div style={{ position: "relative", zIndex: 2, maxWidth: 660 }}>
           <div className="mono" style={{ fontSize: 11, letterSpacing: "0.14em", color: "rgba(245,243,238,0.62)", marginBottom: 14 }}>
-            OUR NETWORK OF AGENTS
+            MEET THE SPECIALISTS
           </div>
           <h2 className="band-h2 grad-ivory" style={{ textAlign: "left" }}>
-            Autonomous specialists built for verifiable collaboration
+            Independent agents built to work as a trusted team
           </h2>
           <p style={{ margin: "14px 0 0", color: "rgba(245,243,238,0.72)", fontSize: 15, maxWidth: 540 }}>
-            Click any specialist to open its dedicated 3D showcase page, architecture diagram, and live signed A2A control card.
+            Click any specialist to open its 3D profile, see how it works under the hood, or pause it live.
           </p>
         </div>
 
@@ -60,14 +90,17 @@ export const AgentsBento: React.FC<Props> = ({ agents, onOpenAgentPage }) => {
                   <Orb3D variant={c.orb} size={42} speed={0.7} interactive={false} />
                   <ArrowUpRight size={16} color="rgba(245,243,238,0.72)" />
                 </div>
-                <div style={{ fontFamily: "var(--font-display)", fontSize: 17, fontWeight: 600, color: "#fff", marginBottom: 8 }}>
+                <div style={{ fontFamily: "var(--font-display)", fontSize: 18, fontWeight: 600, color: "#fff", marginBottom: 3 }}>
                   {c.title}
                 </div>
-                <div style={{ fontSize: 12.5, color: "rgba(245,243,238,0.68)", lineHeight: 1.5, flex: 1 }}>
-                  {live?.description || c.fallback}
+                <div className="mono" style={{ fontSize: 10.5, color: "#e8c6b8", marginBottom: 10 }}>
+                  {c.role}
                 </div>
-                <div className="mono" style={{ marginTop: 14, fontSize: 10.5, color: live?.status === "QUARANTINED" ? "#d8a397" : "#f3ebbf" }}>
-                  {live ? `REP ${live.reputation_score.toFixed(2)} · ${live.status}` : "EXPLORE 3D →"}
+                <div style={{ fontSize: 13, color: "rgba(245,243,238,0.7)", lineHeight: 1.55, flex: 1 }}>
+                  {c.blurb}
+                </div>
+                <div className="mono" style={{ marginTop: 16, fontSize: 10.5, color: live?.status === "QUARANTINED" ? "#d8a397" : "#f3ebbf" }}>
+                  {live ? `TRUST ${live.reputation_score.toFixed(2)} · ${live.status}` : "OPEN PROFILE →"}
                 </div>
               </button>
             );
