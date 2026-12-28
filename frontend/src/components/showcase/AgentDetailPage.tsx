@@ -201,10 +201,9 @@ export const AgentDetailPage: React.FC<Props> = ({
     [0, 0.58],
     ["inset(14% 24% 14% 24% round 220px)", "inset(0% 0% 0% 0% round 24px)"]
   );
-  const orbScale = useTransform(heroScroll, [0, 0.58], [0.95, 1.28]);
-  const orbX = useTransform(heroScroll, [0.05, 0.48], ["0vw", "18vw"]);
-  const calloutOpacity = useTransform(heroScroll, [0.08, 0.34], [0, 1]);
-  const calloutX = useTransform(heroScroll, [0.08, 0.34], [-22, 0]);
+  const orbScale = useTransform(heroScroll, [0, 0.58], [0.95, 1.24]);
+  const orbX = useTransform(heroScroll, [0.05, 0.52], ["0vw", "18vw"]);
+  const calloutX = useTransform(heroScroll, [0, 0.45], [-36, 0]);
   const titleOpacity = useTransform(heroScroll, [0, 0.45], [1, 0.15]);
   const titleY = useTransform(heroScroll, [0, 0.45], [0, -48]);
 
@@ -279,10 +278,10 @@ export const AgentDetailPage: React.FC<Props> = ({
                 WebkitClipPath: capsuleClip,
               }}
             >
-              {/* Left live architectural callouts fade in as capsule expands */}
+              {/* Left live telemetry — naturally revealed by the expanding capsule curtain (never stuck invisible!) */}
               <motion.div
                 className="capsule-callout-left"
-                style={{ opacity: calloutOpacity, x: calloutX }}
+                style={{ x: calloutX }}
               >
                 <span className="mono" style={{ fontSize: 10.5, letterSpacing: "0.12em", color: "#e8c6b8" }}>
                   LIVE VERIFIED TELEMETRY
