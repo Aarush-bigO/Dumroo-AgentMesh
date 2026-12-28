@@ -850,11 +850,11 @@ th { position: sticky; top: 0; z-index: 5; background: #141312; color: var(--tex
 .rf-shell {
   position: relative;
   width: 100%;
-  height: 500px;
+  height: 540px;
   border-radius: 18px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background: radial-gradient(640px 360px at 50% 40%, rgba(201, 115, 67, 0.07), transparent 72%), #0d0c0b;
+  background: radial-gradient(640px 360px at 50% 40%, rgba(201, 115, 67, 0.08), transparent 72%), #0d0c0b;
 }
 .rf-shell .react-flow__controls { background: rgba(20, 18, 17, 0.92); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px; overflow: hidden; }
 .rf-shell .react-flow__controls-button { background: transparent; border-bottom: 1px solid rgba(255, 255, 255, 0.08); fill: #e6dfd6; color: #e6dfd6; }

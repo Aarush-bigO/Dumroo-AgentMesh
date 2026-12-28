@@ -51,10 +51,15 @@ const FlowCanvasInner: React.FC<Props> = ({ agents, selectedId, onSelect, global
   const { fitView } = useReactFlow();
 
   useEffect(() => {
-    const t = window.setTimeout(() => {
-      void fitView({ padding: 0.2, duration: 260 });
-    }, 60);
-    return () => window.clearTimeout(t);
+    const t1 = window.setTimeout(() => void fitView({ padding: 0.14, duration: 220 }), 60);
+    const t2 = window.setTimeout(() => void fitView({ padding: 0.14, duration: 0 }), 320);
+    const onResize = () => void fitView({ padding: 0.14, duration: 180 });
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.removeEventListener("resize", onResize);
+    };
   }, [agents.length, fitView]);
 
   useEffect(() => {
@@ -78,12 +83,12 @@ const FlowCanvasInner: React.FC<Props> = ({ agents, selectedId, onSelect, global
   const nodes: Node[] = useMemo(() => {
     const out: Node[] = [];
     const pos: Record<string, { x: number; y: number }> = {
-      "nexus-coord": { x: 280, y: 26 },
-      "sentinel-sec": { x: 40, y: 188 },
-      "forge-patch": { x: 280, y: 312 },
-      "veritas-qa": { x: 520, y: 188 },
-      "mallory-rogue": { x: -205, y: 26 },
-      "shoddy-coder": { x: 765, y: 26 },
+      "nexus-coord": { x: 266, y: 12 },
+      "sentinel-sec": { x: 16, y: 158 },
+      "forge-patch": { x: 270, y: 286 },
+      "veritas-qa": { x: 524, y: 158 },
+      "mallory-rogue": { x: -290, y: 158 },
+      "shoddy-coder": { x: 830, y: 158 },
     };
 
     if (sybils.length > 0) {
@@ -92,8 +97,8 @@ const FlowCanvasInner: React.FC<Props> = ({ agents, selectedId, onSelect, global
       out.push({
         id: "sybil-group",
         type: "sybilGroup",
-        position: { x: 20, y: 448 },
-        style: { width: 720, height: 96, zIndex: -1 },
+        position: { x: 16, y: 422 },
+        style: { width: 712, height: 96, zIndex: 0 },
         draggable: false,
         selectable: false,
         data: { count: sybils.length, naiveAvg: avgNaive, eigenScore: maxEigen },
@@ -109,7 +114,8 @@ const FlowCanvasInner: React.FC<Props> = ({ agents, selectedId, onSelect, global
         out.push({
           id: agent.agent_id,
           type: "sybil",
-          position: { x: 38 + sybIdx * 140, y: 486 },
+          position: { x: 34 + sybIdx * 138, y: 460 },
+          style: { zIndex: 10 },
           data: { agent, globalKilled, isHighlighted, isSelected },
         });
         sybIdx++;
@@ -119,7 +125,8 @@ const FlowCanvasInner: React.FC<Props> = ({ agents, selectedId, onSelect, global
       out.push({
         id: agent.agent_id,
         type: agent.agent_id === "nexus-coord" ? "orchestrator" : "agent",
-        position: pos[agent.agent_id] ?? { x: 280, y: 420 },
+        position: pos[agent.agent_id] ?? { x: 270, y: 540 },
+        style: { zIndex: 10 },
         data: { agent, globalKilled, isHighlighted, isSelected },
       });
     }
@@ -191,6 +198,7 @@ const FlowCanvasInner: React.FC<Props> = ({ agents, selectedId, onSelect, global
         id: "e-mallory-sec",
         type: "packet",
         source: "mallory-rogue",
+        sourceHandle: "r-out",
         target: "sentinel-sec",
         targetHandle: "l-in",
         data: { label: "spoof blocked", color: "#c98676", dashed: true },
@@ -201,6 +209,7 @@ const FlowCanvasInner: React.FC<Props> = ({ agents, selectedId, onSelect, global
         id: "e-shoddy-veritas",
         type: "packet",
         source: "shoddy-coder",
+        sourceHandle: "l-out",
         target: "veritas-qa",
         targetHandle: "r-in",
         data: { label: "slashed QA", color: "#c98676", dashed: true },
@@ -229,9 +238,9 @@ const FlowCanvasInner: React.FC<Props> = ({ agents, selectedId, onSelect, global
           nodeTypes={NODE_TYPES}
           edgeTypes={EDGE_TYPES}
           fitView
-          fitViewOptions={{ padding: 0.2 }}
+          fitViewOptions={{ padding: 0.14 }}
           colorMode="dark"
-          minZoom={0.45}
+          minZoom={0.42}
           maxZoom={1.7}
           onNodeClick={(_, node) => {
             if (node.id !== "sybil-group") onSelect(node.id);

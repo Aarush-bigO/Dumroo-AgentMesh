@@ -65,7 +65,7 @@ export const OrchestratorNode: React.FC<NodeProps> = ({ data }) => {
         </span>
       </div>
       <div className="rf-name">{agent.name}</div>
-      <div className="rf-sub mono">{agent.owner} · {agent.role}</div>
+      <div className="rf-sub mono">{agent.role}</div>
       <div className="rf-bar">
         <div style={{ width: `${Math.round(agent.reputation_score * 100)}%`, background: color }} />
       </div>
@@ -137,7 +137,7 @@ export const SybilRingNode: React.FC<NodeProps> = ({ data }) => {
       <Handle type="target" position={Position.Left} className="rf-handle-hidden" />
       <Handle type="source" position={Position.Right} className="rf-handle-hidden" />
       <div className="mono" style={{ fontSize: 10.5, fontWeight: 700, color: "#e4b4a8" }}>{agent.agent_id}</div>
-      <div className="mono" style={{ fontSize: 9, color: "#94a3b8" }}>
+      <div className="mono" style={{ fontSize: 9, color: "#a3a09a" }}>
         e={agent.eigentrust_score.toFixed(2)} · ★{agent.naive_avg_rating.toFixed(1)}
       </div>
     </div>
@@ -152,7 +152,7 @@ export const SybilGroupNode: React.FC<NodeProps> = ({ data }) => {
         <span>ISOLATED SYBIL COLLUSION RING ({count} ACCOUNTS)</span>
         <span>
           NAIVE: <strong style={{ color: "#e4b4a8" }}>{naiveAvg.toFixed(2)}★</strong> · EIGENTRUST:{" "}
-          <strong style={{ color: "#6ee7b7" }}>{eigenScore.toFixed(4)}</strong>
+          <strong style={{ color: "#f3ebbf" }}>{eigenScore.toFixed(4)}</strong>
         </span>
       </div>
     </div>
@@ -178,7 +178,7 @@ export const AnimatedPacketEdge: React.FC<EdgeProps> = ({
   data,
 }) => {
   const edgeData = (data ?? {}) as MeshEdgeData;
-  const color = edgeData.color || "#38bdf8";
+  const color = edgeData.color || "#f3ebbf";
   const dashed = Boolean(edgeData.dashed);
   const active = Boolean(edgeData.active);
   const packet = Boolean(edgeData.packet);
