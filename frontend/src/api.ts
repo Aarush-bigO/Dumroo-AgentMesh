@@ -21,8 +21,18 @@ export interface ManualReviewResponse {
   subject_agent_id: string;
 }
 
+const API_BASE = ((import.meta as { env?: Record<string, string> }).env?.VITE_API_BASE ?? "").replace(/\/$/, "");
+
+export function getWsUrl(): string {
+  if (API_BASE) {
+    return `${API_BASE.replace(/^http/, "ws")}/ws`;
+  }
+  const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+  return `${proto}//${window.location.host}/ws`;
+}
+
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
+  const res = await fetch(`${API_BASE}${url}`, {
     headers: { "Content-Type": "application/json" },
     ...init,
   });

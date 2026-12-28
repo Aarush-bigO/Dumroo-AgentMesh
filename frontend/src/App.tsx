@@ -18,7 +18,7 @@ import {
   ShieldOff,
   XCircle,
 } from "lucide-react";
-import { api, type RegisterAgentPayload } from "./api";
+import { api, getWsUrl, type RegisterAgentPayload } from "./api";
 import { AgentInspector } from "./components/AgentInspector";
 import { AuditLedger } from "./components/AuditLedger";
 import { FlowCanvas } from "./components/FlowCanvas";
@@ -129,8 +129,7 @@ export function App() {
   }, [refresh]);
 
   useEffect(() => {
-    const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const ws = new WebSocket(`${proto}//${window.location.host}/ws`);
+    const ws = new WebSocket(getWsUrl());
     ws.onopen = () => setWsConnected(true);
     ws.onclose = () => setWsConnected(false);
     ws.onmessage = () => {
