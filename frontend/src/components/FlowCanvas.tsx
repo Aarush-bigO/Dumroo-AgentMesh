@@ -6,6 +6,7 @@ import {
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
+  useNodesInitialized,
   type Edge,
   type Node,
 } from "@xyflow/react";
@@ -49,18 +50,28 @@ const FlowCanvasInner: React.FC<Props> = ({ agents, selectedId, onSelect, global
   const [replaying, setReplaying] = useState(false);
   const [stepIdx, setStepIdx] = useState<number>(-1);
   const { fitView } = useReactFlow();
+  const nodesInitialized = useNodesInitialized();
+  const shellRef = React.useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const t1 = window.setTimeout(() => void fitView({ padding: 0.14, duration: 220 }), 60);
-    const t2 = window.setTimeout(() => void fitView({ padding: 0.14, duration: 0 }), 320);
-    const onResize = () => void fitView({ padding: 0.14, duration: 180 });
-    window.addEventListener("resize", onResize);
+    if (!nodesInitialized) return;
+    const runFit = () => void fitView({ padding: 0.14, duration: 0, includeHiddenNodes: false });
+    runFit();
+    const raf1 = requestAnimationFrame(runFit);
+    const t1 = window.setTimeout(runFit, 180);
+    const t2 = window.setTimeout(runFit, 480);
+
+    const el = shellRef.current;
+    const ro = el ? new ResizeObserver(() => runFit()) : null;
+    if (el && ro) ro.observe(el);
+
     return () => {
+      cancelAnimationFrame(raf1);
       window.clearTimeout(t1);
       window.clearTimeout(t2);
-      window.removeEventListener("resize", onResize);
+      ro?.disconnect();
     };
-  }, [agents.length, fitView]);
+  }, [nodesInitialized, agents.length, fitView]);
 
   useEffect(() => {
     if (!replaying) return;
@@ -231,16 +242,16 @@ const FlowCanvasInner: React.FC<Props> = ({ agents, selectedId, onSelect, global
 
   return (
     <div style={{ position: "relative" }}>
-      <div className="rf-shell">
+      <div className="rf-shell" ref={shellRef}>
         <ReactFlow
           nodes={nodes}
           edges={edges}
           nodeTypes={NODE_TYPES}
           edgeTypes={EDGE_TYPES}
           fitView
-          fitViewOptions={{ padding: 0.14 }}
+          fitViewOptions={{ padding: 0.14, duration: 0 }}
           colorMode="dark"
-          minZoom={0.42}
+          minZoom={0.28}
           maxZoom={1.7}
           onNodeClick={(_, node) => {
             if (node.id !== "sybil-group") onSelect(node.id);
